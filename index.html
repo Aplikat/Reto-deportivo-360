@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Reto 360</title>
+
+  <!-- Fuente Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       0. ESTILOS GLOBALES Y SHELL COMÚN (LÍNEA GRÁFICA OFICIAL)
+       ========================================================================== */
+    :root {
+      --amarillo-institucional: #ffe601;
+      --azul-oscuro: #063853;
+      --gris-fondo: #ededed;
+      --blanco-puro: #ffffff;
+      --verde-acierto: #10b981;
+      --rojo-fallo: #ef4444;
+      --radio-curvo: 20px;
+      --radio-boton: 50px;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      touch-action: none;
+      font-family: 'Poppins', sans-serif;
+      background-color: #2b2f33;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .mobile-container {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 100dvh;
+      background-color: var(--gris-fondo);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden !important;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Cabecera */
+    .header-franja {
+      background-color: var(--amarillo-institucional);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 16px;
+      height: 50px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      z-index: 5;
+    }
+    .header-logo {
+      max-height: 40px;
+      width: auto;
+      max-width: 130px;
+      object-fit: contain;
+      display: block;
+    }
+    .header-titulo {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--azul-oscuro);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    /* Contenedor principal */
+    .game-content {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px;
+      gap: 8px;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Barra superior */
+    .top-bar-container {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .timer-card {
+      background-color: var(--blanco-puro);
+      border-radius: var(--radio-curvo);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      box-shadow: 0 3px 8px rgba(6, 56, 83, 0.05);
+    }
+    .timer-icon { width: 26px; height: 26px; color: var(--azul-oscuro); flex-shrink: 0; }
+    .timer-data { display: flex; flex-direction: column; line-height: 1; }
+    .timer-display { font-size: 1.15rem; font-weight: 800; color: var(--azul-oscuro); }
+    .timer-unit { font-size: 0.62rem; font-weight: 700; color: var(--azul-oscuro); text-align: right; letter-spacing: 1px; }
+
+    .team-badge-header {
+      background: var(--azul-oscuro);
+      color: var(--amarillo-institucional);
+      padding: 6px 12px;
+      border-radius: var(--radio-curvo);
+      font-size: 0.72rem;
+      font-weight: 800;
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+
+    .dynamic-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .instructions-card {
+      flex-shrink: 0;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #334155;
+      line-height: 1.25;
+      padding: 4px 6px;
+    }
+    .instructions-card strong { color: #000; font-weight: 800; }
+
+    /* BOTÓN FLOTANTE TEMPORAL (FINALIZAR RETO) */
+    .btn-forzar-fin {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      z-index: 95;
+      background: var(--rojo-fallo);
+      color: var(--blanco-puro);
+      border: 2px solid var(--blanco-puro);
+      border-radius: var(--radio-boton);
+      padding: 6px 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+    .btn-forzar-fin:active { transform: scale(0.92); }
+
+    /* Modal de Resultados por Bloque */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--amarillo-institucional);
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      box-sizing: border-box;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      background: var(--blanco-puro);
+      border: 3px solid var(--azul-oscuro);
+      border-radius: 26px;
+      width: 100%;
+      max-width: 330px;
+      padding: 20px 16px;
+      margin: 0 auto;
+      text-align: center;
+      box-sizing: border-box;
+      box-shadow: 0 12px 30px rgba(6, 56, 83, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-badge {
+      background: var(--azul-oscuro);
+      color: var(--amarillo-institucional);
+      font-weight: 900;
+      font-size: 0.85rem;
+      padding: 5px 14px;
+      border-radius: 20px;
+      align-self: center;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .modal-score { font-size: 2.3rem; font-weight: 900; color: var(--azul-oscuro); line-height: 1; }
+    .modal-score span { font-size: 0.95rem; font-weight: 700; color: #64748b; }
+    .modal-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric-box {
+      background: var(--gris-fondo);
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .metric-box.full-width { grid-column: span 2; }
+    .metric-value { font-size: 1.15rem; font-weight: 800; line-height: 1.1; }
+    .metric-label { font-size: 0.68rem; font-weight: 600; color: #64748b; margin-top: 2px; text-transform: uppercase; }
+    .metric-box.correct .metric-value { color: var(--verde-acierto); }
+    .metric-box.wrong .metric-value { color: var(--rojo-fallo); }
+    .metric-box.time .metric-value { color: var(--azul-oscuro); }
+
+    .btn-siguiente {
+      width: 100%;
+      background-color: var(--azul-oscuro);
+      color: var(--amarillo-institucional);
+      border: none;
+      padding: 13px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: var(--radio-boton);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 20px rgba(6, 56, 83, 0.3);
+      animation: pulsoEscala 2s infinite ease-in-out;
+    }
+    @keyframes pulsoEscala { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+    .btn-siguiente:active { transform: scale(0.96) !important; }
+
+    /* Cortina / Intro de bloque animada (universal) */
+    .ib-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 300;
+      background: var(--azul-oscuro);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: 'Poppins', sans-serif;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .ib-overlay.ib-salida { opacity: 0; transform: scale(1.12); pointer-events: none; }
+    .ib-fondo {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 230, 1, 0.22) 0%, rgba(255, 230, 1, 0) 55%),
+        radial-gradient(circle at 15% 90%, rgba(255, 230, 1, 0.12) 0%, rgba(255, 230, 1, 0) 40%);
+      animation: ibRespira 3s ease-in-out infinite;
+    }
+    @keyframes ibRespira { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+    .ib-onda {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      width: 40%;
+      aspect-ratio: 1 / 1;
+      border: 3px solid var(--amarillo-institucional);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 0;
+      animation: ibOnda 2.4s ease-out infinite;
+    }
+    .ib-onda:nth-child(2) { animation-delay: 0.8s; }
+    .ib-onda:nth-child(3) { animation-delay: 1.6s; }
+    @keyframes ibOnda {
+      0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+    }
+    .ib-punto {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--amarillo-institucional);
+      opacity: 0;
+      animation: ibFlota 3.2s ease-in-out infinite;
+    }
+    @keyframes ibFlota {
+      0% { transform: translateY(30px) scale(0.5); opacity: 0; }
+      30% { opacity: 0.85; }
+      100% { transform: translateY(-90px) scale(1.1); opacity: 0; }
+    }
+    .ib-contenido {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 20px;
+    }
+    .ib-etiqueta {
+      color: var(--amarillo-institucional);
+      font-weight: 800;
+      font-size: clamp(1rem, 5.4vw, 1.5rem);
+      letter-spacing: 0.5em;
+      margin-right: -0.5em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: ibSubir 0.6s ease 0.2s forwards;
+    }
+    .ib-numero {
+      font-weight: 900;
+      font-size: clamp(5.5rem, 36vw, 10rem);
+      line-height: 1;
+      color: var(--blanco-puro);
+      text-shadow: 6px 6px 0 var(--amarillo-institucional);
+      margin: 4px 0 2px;
+      opacity: 0;
+      transform: scale(0) rotate(-18deg);
+      animation: ibRebote 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s forwards;
+    }
+    .ib-linea {
+      height: 5px;
+      width: 0;
+      border-radius: 5px;
+      background: var(--amarillo-institucional);
+      margin-bottom: 16px;
+      animation: ibLinea 0.7s ease 1.1s forwards;
+    }
+    .ib-titulo {
+      background: var(--amarillo-institucional);
+      color: var(--azul-oscuro);
+      font-weight: 900;
+      font-size: clamp(1rem, 6vw, 1.6rem);
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 24px;
+      border-radius: var(--radio-boton);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      animation: ibSubir 0.7s ease 1.3s forwards;
+    }
+    @keyframes ibSubir { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes ibRebote { to { opacity: 1; transform: scale(1) rotate(0deg); } }
+    @keyframes ibLinea { to { width: 60%; } }
+
+    /* ==========================================================================
+       1. ESTILOS MÓDULO: MENÚ DE INICIO
+       ========================================================================== */
+    .menu-screen {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      justify-content: center; justify-content: safe center; align-items: center; padding: 20px; box-sizing: border-box;
+      background: var(--blanco-puro); border-radius: 26px; overflow-y: auto;
+    }
+    .menu-wrapper { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 22px; }
+    .menu-wrapper.fijo { gap: 14px; }
+    .caja-desplegable { position: relative; width: 100%; z-index: 20; }
+    .select-institucional {
+      width: 100%; padding: 15px 18px; font-size: 0.95rem; font-weight: 600;
+      color: var(--azul-oscuro); background-color: var(--gris-fondo);
+      border: 2px solid transparent; border-radius: 16px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; box-sizing: border-box;
+    }
+    .caja-desplegable.active .select-institucional {
+      border-color: var(--azul-oscuro); background-color: var(--blanco-puro);
+      border-bottom-left-radius: 4px; border-bottom-right-radius: 4px;
+    }
+    .arrow { width: 10px; height: 10px; border-right: 3px solid var(--azul-oscuro); border-bottom: 3px solid var(--azul-oscuro); transform: translateY(-20%) rotate(45deg); transition: transform 0.3s; }
+    .caja-desplegable.active .arrow { transform: translateY(20%) rotate(225deg); }
+    .select-options {
+      position: absolute; top: calc(100% + 4px); left: 0; width: 100%;
+      background: var(--blanco-puro); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      max-height: 200px; overflow-y: auto; margin: 0; padding: 6px 0; list-style: none;
+      box-sizing: border-box; visibility: hidden; opacity: 0; pointer-events: none; transition: 0.25s;
+    }
+    .caja-desplegable.active .select-options { visibility: visible; opacity: 1; pointer-events: auto; }
+    .select-options li { padding: 10px 16px; font-size: 0.9rem; font-weight: 600; color: var(--azul-oscuro); cursor: pointer; }
+    .select-options li:hover { background-color: var(--gris-fondo); }
+    .error-shake { animation: shake 0.4s both; border-color: #ef4444 !important; }
+    /* Emoji del equipo (después de elegir el grupo; cada emoji es de un solo equipo) */
+    .emoji-equipo { display: flex; flex-direction: column; gap: 8px; }
+    .emoji-titulo { font-size: 0.85rem; font-weight: 800; color: var(--azul-oscuro); text-align: center; }
+    .emoji-titulo span { display: block; font-size: 0.7rem; font-weight: 600; color: #475569; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .emoji-btn {
+      aspect-ratio: 1; border: 2px solid rgba(6,56,83,0.12); border-radius: 12px; background: var(--gris-fondo);
+      font-size: clamp(1.3rem, 6.5vw, 1.7rem); line-height: 1; cursor: pointer; padding: 0;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .15s;
+    }
+    .emoji-btn:active { transform: scale(0.9); }
+    .emoji-btn[hidden] { display: none; }
+    .emoji-btn:disabled { opacity: .4; cursor: default; }
+    .emoji-elegido {
+      display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px;
+      background: var(--gris-fondo); border-radius: 16px; border: 2px solid var(--verde-acierto);
+      font-size: 0.85rem; font-weight: 800; color: var(--azul-oscuro);
+    }
+    .emoji-elegido b { font-size: 1.9rem; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+
+    @media (max-height: 640px) {
+      .menu-screen { padding: 12px 14px; }
+      .menu-wrapper.fijo { gap: 10px; }
+      .menu-wrapper.fijo > h2 { display: none; }
+      .menu-wrapper.fijo .select-institucional { padding: 10px 14px; }
+      .emoji-grid { grid-template-columns: repeat(8, 1fr); gap: 4px; }
+      .emoji-btn { font-size: 1.15rem; border-radius: 9px; }
+      .emoji-titulo span { display: none; }
+      .menu-wrapper.fijo #btn-iniciar { padding: 10px 14px; font-size: 0.85rem; }
+      .emoji-elegido { padding: 4px 10px; }
+      .emoji-elegido b { font-size: 1.4rem; }
+      .foto-equipo { padding: 6px 10px; gap: 10px; }
+      .foto-prev { width: 42px; height: 42px; font-size: 1.2rem; }
+      .foto-info b { font-size: 0.78rem; }
+      .foto-info span { font-size: 0.66rem; }
+    }
+
+    /* Foto del equipo (opcional, después de elegir el grupo) */
+    .foto-equipo {
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px; box-sizing: border-box;
+      background: var(--gris-fondo); border-radius: 16px; border: 2px dashed rgba(6,56,83,0.25);
+    }
+    .foto-equipo.lista { border-style: solid; border-color: var(--verde-acierto); }
+    .foto-prev {
+      flex-shrink: 0; width: 58px; height: 58px; border-radius: 50%; overflow: hidden;
+      background: var(--blanco-puro); display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+    }
+    .foto-prev img { width: 100%; height: 100%; object-fit: cover; }
+    .foto-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .foto-info b { font-size: 0.85rem; color: var(--azul-oscuro); }
+    .foto-info span { font-size: 0.72rem; font-weight: 600; color: #475569; line-height: 1.25; }
+    .foto-info span.ok { color: #047857; } .foto-info span.mal { color: var(--rojo-fallo); }
+    .btn-foto {
+      flex-shrink: 0; background: var(--azul-oscuro); color: var(--amarillo-institucional); border: none; cursor: pointer;
+      font-family: inherit; font-weight: 800; font-size: 0.72rem; padding: 9px 12px; border-radius: var(--radio-boton);
+    }
+    .btn-foto:disabled { opacity: .5; cursor: default; }
+    @keyframes shake { 10%, 90% { transform: translate3d(-2px,0,0); } 30%, 70% { transform: translate3d(-4px,0,0); } 40%, 60% { transform: translate3d(4px,0,0); } }
+
+    /* ===[ INICIO ZONA BLOQUE 1 CSS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       2. ESTILOS MÓDULO: BLOQUE 1 (MENTE DEPORTIVA) — juego de la compañera
+       Todo usa el prefijo .m1- para no chocar con la plantilla.
+       ========================================================================== */
+    .m1-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; box-sizing: border-box; overflow-y: auto; }
+    .m1-top { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .m1-paso {
+      background: var(--azul-oscuro); color: var(--amarillo-institucional); font-size: 0.72rem; font-weight: 800;
+      letter-spacing: .5px; text-transform: uppercase; padding: 6px 14px; border-radius: var(--radio-boton);
+    }
+    .m1-pts { font-size: 0.8rem; font-weight: 800; color: var(--verde-acierto); }
+    .m1-barra { flex-shrink: 0; height: 8px; background: rgba(6,56,83,0.15); border-radius: 10px; overflow: hidden; }
+    .m1-barra i { display: block; height: 100%; background: var(--azul-oscuro); transition: width .4s ease; }
+    .m1-pregunta {
+      flex-shrink: 0; margin: 0; text-align: center; font-size: clamp(0.88rem, 4vw, 1.05rem); font-weight: 800; line-height: 1.3;
+      color: var(--azul-oscuro); background: var(--blanco-puro); padding: 14px 12px; border-radius: var(--radio-curvo);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .m1-opciones { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+    .m1-opt {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; line-height: 1.3;
+      background: var(--blanco-puro); color: var(--azul-oscuro); border: 2px solid rgba(6,56,83,0.1); border-radius: 12px;
+      padding: 9px 12px; font-family: inherit; font-size: clamp(0.8rem, 3.6vw, 0.93rem); font-weight: 600; cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03); touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      transition: transform .15s;
+    }
+    .m1-opt:active { transform: scale(0.98); }
+    .m1-opt b {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: var(--azul-oscuro); color: var(--amarillo-institucional); font-size: 0.8rem; font-weight: 900;
+    }
+    .m1-opt:disabled { cursor: default; opacity: .95; }
+    .m1-opt.correct { background: var(--verde-acierto); color: #fff; border-color: var(--verde-acierto); }
+    .m1-opt.wrong { background: var(--rojo-fallo); color: #fff; border-color: var(--rojo-fallo); }
+    .m1-opt.correct b, .m1-opt.wrong b { background: #fff; color: var(--azul-oscuro); }
+    .m1-feedback { flex-shrink: 0; min-height: 1.2em; margin: 0; text-align: center; font-size: .85rem; font-weight: 700; color: var(--azul-oscuro); }
+    .m1-sig { flex-shrink: 0; animation: none !important; box-shadow: 0 4px 10px rgba(6,56,83,0.25) !important; }
+    .m1-sig[hidden] { display: none !important; }
+    @media (max-height: 640px) {
+      .m1-wrap { gap: 6px; }
+      .m1-paso { padding: 4px 12px; font-size: 0.66rem; }
+      .m1-pregunta { padding: 9px 10px; font-size: 0.82rem; }
+      .m1-opciones { gap: 5px; }
+      .m1-opt { padding: 6px 10px; font-size: 0.76rem; }
+      .m1-opt b { width: 22px; height: 22px; font-size: 0.72rem; }
+      .m1-sig { padding: 10px 16px !important; font-size: 0.95rem !important; }
+    }
+    @media (max-height: 560px) {
+      .m1-barra { display: none; }
+      .m1-pregunta { padding: 6px 8px; font-size: 0.78rem; line-height: 1.2; }
+      .m1-opt { padding: 4px 8px; font-size: 0.72rem; line-height: 1.15; }
+      .m1-feedback { font-size: 0.72rem; }
+    }
+    @media (max-height: 560px) {
+      .m1-wrap { gap: 4px; }
+      .m1-opciones { gap: 4px; }
+      .m1-top { min-height: 0; }
+      .m1-paso { padding: 3px 10px; }
+    }
+    /* ===[ FIN ZONA BLOQUE 1 CSS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 2 CSS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       3. ESTILOS MÓDULO: BLOQUE 2 (ADIVINA LA BARRA)
+       Todo usa el prefijo .m2- para no chocar con la plantilla.
+       ========================================================================== */
+    .m2-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 8px; padding-bottom: 6px; box-sizing: border-box; }
+    .m2-top { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .m2-paso {
+      background: var(--azul-oscuro); color: var(--amarillo-institucional); font-size: 0.72rem; font-weight: 800;
+      letter-spacing: .5px; text-transform: uppercase; padding: 6px 14px; border-radius: var(--radio-boton);
+    }
+    .m2-puntos { display: flex; gap: 6px; }
+    .m2-puntos span { width: 10px; height: 10px; border-radius: 50%; background: rgba(6,56,83,0.15); }
+    .m2-puntos span.actual { background: var(--azul-oscuro); }
+    .m2-puntos span.ok { background: var(--verde-acierto); } .m2-puntos span.mal { background: var(--rojo-fallo); }
+
+    /* Reproductor */
+    .m2-player {
+      flex: 1 1 auto; min-height: 0; background: var(--blanco-puro); border-radius: var(--radio-curvo);
+      box-shadow: 0 3px 8px rgba(6,56,83,0.06); display: flex; align-items: center; gap: 14px;
+      padding: 10px 14px; box-sizing: border-box; max-height: 150px;
+    }
+    .m2-play {
+      position: relative; flex-shrink: 0; width: clamp(74px, 22vw, 96px); aspect-ratio: 1; border-radius: 50%;
+      border: none; background: var(--azul-oscuro); color: var(--amarillo-institucional); cursor: pointer; padding: 0;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .15s;
+    }
+    .m2-play:active { transform: scale(0.94); }
+    .m2-play:disabled { cursor: default; }
+    .m2-play svg.anillo { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; }
+    .m2-play svg.anillo circle { fill: none; stroke-width: 6; }
+    .m2-play .fondo { stroke: rgba(6,56,83,0.12); }
+    .m2-play .avance { stroke: var(--amarillo-institucional); stroke-linecap: round; transition: stroke-dashoffset .12s linear; }
+    .m2-play .ico { font-size: clamp(1.6rem, 7vw, 2.1rem); line-height: 1; display: flex; align-items: center; justify-content: center; height: 100%; }
+    .m2-play.sonando { animation: m2Latido 1s ease-in-out infinite; }
+    .m2-play.listo { background: #94a3b8; color: #fff; }
+    @keyframes m2Latido { 50% { box-shadow: 0 0 0 10px rgba(255,230,1,0.25); } }
+    .m2-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .m2-seg { font-size: clamp(1.3rem, 6vw, 1.7rem); font-weight: 900; color: var(--azul-oscuro); line-height: 1; }
+    .m2-msg { font-size: 0.76rem; font-weight: 600; color: #475569; margin: 0; line-height: 1.25; }
+    .m2-msg.aviso { color: #b45309; }
+    .m2-eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+    .m2-eq i { width: 4px; height: 4px; border-radius: 2px; background: var(--azul-oscuro); opacity: .25; }
+    .m2-player.sonando .m2-eq i { opacity: 1; animation: m2Barra .8s ease-in-out infinite; }
+    .m2-eq i:nth-child(2) { animation-delay: .15s !important; } .m2-eq i:nth-child(3) { animation-delay: .3s !important; }
+    .m2-eq i:nth-child(4) { animation-delay: .45s !important; } .m2-eq i:nth-child(5) { animation-delay: .1s !important; }
+    .m2-eq i:nth-child(6) { animation-delay: .35s !important; }
+    @keyframes m2Barra { 0%, 100% { height: 4px; } 50% { height: 18px; } }
+
+    /* Pregunta y opciones */
+    .m2-pregunta {
+      flex-shrink: 0; margin: 0; text-align: center; font-size: clamp(0.85rem, 3.9vw, 1rem); font-weight: 800;
+      color: var(--azul-oscuro); background: var(--blanco-puro); padding: 12px; border-radius: var(--radio-curvo);
+      box-shadow: 0 3px 8px rgba(6,56,83,0.05);
+    }
+    .m2-opciones { flex-shrink: 0; display: flex; flex-direction: column; gap: 7px; transition: opacity .25s; }
+    .m2-opciones.bloq { opacity: .45; pointer-events: none; }
+    .m2-opt {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      background: var(--blanco-puro); color: var(--azul-oscuro); border: 2px solid rgba(6,56,83,0.1); border-radius: 12px;
+      padding: 8px 12px; font-family: inherit; font-size: clamp(0.8rem, 3.6vw, 0.9rem); font-weight: 600; cursor: pointer;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .m2-opt b {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: var(--azul-oscuro); color: var(--amarillo-institucional); font-size: 0.8rem; font-weight: 900;
+    }
+    .m2-opt.correct { background: var(--verde-acierto); color: #fff; border-color: var(--verde-acierto); }
+    .m2-opt.wrong { background: var(--rojo-fallo); color: #fff; border-color: var(--rojo-fallo); }
+    .m2-opt.correct b, .m2-opt.wrong b { background: #fff; color: var(--azul-oscuro); }
+    /* Pantallas bajitas: todo más compacto para que nada se salga */
+    @media (max-height: 640px) {
+      .m2-wrap { gap: 6px; }
+      .m2-player { padding: 6px 12px; gap: 10px; }
+      .m2-play { width: 60px; }
+      .m2-seg { font-size: 1.15rem; }
+      .m2-msg { font-size: 0.7rem; }
+      .m2-pregunta { padding: 8px 10px; font-size: 0.82rem; }
+      .m2-opciones { gap: 5px; }
+      .m2-opt { padding: 5px 10px; font-size: 0.78rem; }
+      .m2-opt b { width: 22px; height: 22px; font-size: 0.72rem; }
+      .m2-paso { padding: 4px 12px; font-size: 0.66rem; }
+    }
+    .m2-wrap { overflow-y: auto; }   /* último recurso: si algo no cabe, se puede desplazar, nunca queda oculto */
+    /* ===[ FIN ZONA BLOQUE 2 CSS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 3 CSS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       4. ESTILOS MÓDULO: BLOQUE 3 (ADIVINA EL PERSONAJE)
+       Todo usa el prefijo .m3- para no chocar con la plantilla.
+       ========================================================================== */
+    .m3-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 8px; padding-bottom: 6px; box-sizing: border-box; }
+    .m3-top { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .m3-paso {
+      background: var(--azul-oscuro); color: var(--amarillo-institucional); font-size: 0.72rem; font-weight: 800;
+      letter-spacing: .5px; text-transform: uppercase; padding: 6px 14px; border-radius: var(--radio-boton);
+    }
+    .m3-puntos { display: flex; gap: 6px; }
+    .m3-puntos span { width: 10px; height: 10px; border-radius: 50%; background: rgba(6,56,83,0.15); }
+    .m3-puntos span.actual { background: var(--azul-oscuro); }
+    .m3-puntos span.ok { background: var(--verde-acierto); } .m3-puntos span.mal { background: var(--rojo-fallo); }
+
+    /* Tarjeta de la pista (emojis o foto) */
+    .m3-pista {
+      flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden;
+      background: var(--blanco-puro); border-radius: var(--radio-curvo); box-shadow: 0 3px 8px rgba(6,56,83,0.06);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 12px 16px; box-sizing: border-box; text-align: center;
+    }
+    .m3-quien { flex-shrink: 0; font-size: 0.75rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+    /* Los emojis van SIEMPRE en una sola línea; el tamaño lo ajusta el código para que quepan */
+    .m3-emojis {
+      flex-shrink: 0; width: 100%; white-space: nowrap; overflow: hidden; text-align: center;
+      font-size: 48px; line-height: 1.2; letter-spacing: 2px;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      animation: m3Entrar .45s ease-out both;
+    }
+    .m3-foto { width: 100%; min-height: 0; flex: 1 1 0; object-fit: contain; border-radius: 12px; animation: m3Entrar .45s ease-out both; }
+    @keyframes m3Entrar { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+    .m3-barra { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: var(--gris-fondo); }
+    .m3-barra i { display: block; height: 100%; width: 100%; background: var(--verde-acierto); transform-origin: left; transition: transform 1s linear, background .3s; }
+    .m3-barra i.urge { background: var(--rojo-fallo); }
+    .m3-agotado { flex-shrink: 0; font-size: 0.8rem; font-weight: 800; color: var(--rojo-fallo); }
+
+    /* Opciones A-D */
+    .m3-opciones { flex-shrink: 0; display: flex; flex-direction: column; gap: 7px; }
+    .m3-opt {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      background: var(--blanco-puro); color: var(--azul-oscuro); border: 2px solid rgba(6,56,83,0.1); border-radius: 12px;
+      padding: 8px 12px; font-family: inherit; font-size: clamp(0.8rem, 3.6vw, 0.9rem); font-weight: 600; cursor: pointer;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .m3-opt b {
+      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: var(--azul-oscuro); color: var(--amarillo-institucional); font-size: 0.8rem; font-weight: 900;
+    }
+    .m3-opt.correct { background: var(--verde-acierto); color: #fff; border-color: var(--verde-acierto); }
+    .m3-opt.wrong { background: var(--rojo-fallo); color: #fff; border-color: var(--rojo-fallo); }
+    .m3-opt.correct b, .m3-opt.wrong b { background: #fff; color: var(--azul-oscuro); }
+    /* Pantallas bajitas: todo más compacto para que nada se salga */
+    @media (max-height: 640px) {
+      .m3-wrap { gap: 6px; }
+      .m3-opciones { gap: 5px; }
+      .m3-opt { padding: 5px 10px; font-size: 0.78rem; }
+      .m3-opt b { width: 22px; height: 22px; font-size: 0.72rem; }
+      .m3-pista { padding: 6px 10px 10px; gap: 2px; }
+      .m3-quien { font-size: 0.66rem; }
+      .m3-paso { padding: 4px 12px; font-size: 0.66rem; }
+    }
+    .m3-pista.mini .m3-quien { display: none; }
+    .m3-pista.con-foto { padding: 8px 8px 14px; }
+    .m3-wrap { overflow-y: auto; }   /* último recurso: si algo no cabe, se puede desplazar, nunca queda oculto */
+    /* ===[ FIN ZONA BLOQUE 3 CSS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 4 CSS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       5. ESTILOS MÓDULO: BLOQUE 4 (SOPA DE LETRAS) — juego de la compañera
+       Todo usa el prefijo .m4- para no chocar con la plantilla.
+       ========================================================================== */
+    .m4-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; box-sizing: border-box; overflow: hidden; }
+    .m4-progreso {
+      flex-shrink: 0; width: 100%; background: var(--blanco-puro); border-radius: 12px; padding: 6px 12px; box-sizing: border-box;
+      box-shadow: 0 3px 8px rgba(6,56,83,0.05); display: flex; flex-direction: column; gap: 4px;
+    }
+    .m4-progreso-txt { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; color: var(--azul-oscuro); letter-spacing: .3px; }
+    .m4-progreso-txt span b { color: var(--rojo-fallo); font-size: 0.95rem; }
+    .m4-track { height: 8px; background: var(--gris-fondo); border-radius: 10px; overflow: hidden; }
+    .m4-fill { height: 100%; width: 0%; background: var(--verde-acierto); border-radius: 10px; transition: width .4s ease; }
+    .m4-zona { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+    .m4-grid {
+      display: grid; gap: 2px; background: #000; padding: 5px; border-radius: 12px; box-sizing: border-box;
+      touch-action: none; box-shadow: 0 4px 10px rgba(0,0,0,0.15); -webkit-user-select: none; user-select: none;
+    }
+    .m4-cell {
+      background: var(--blanco-puro); color: var(--azul-oscuro); font-weight: 800; min-width: 0;
+      display: flex; justify-content: center; align-items: center; border-radius: 3px; min-height: 0; line-height: 1; overflow: hidden;
+      cursor: pointer; user-select: none; transition: background-color .15s, color .15s, transform .1s;
+    }
+    .m4-cell.selected { background: var(--amarillo-institucional); transform: scale(0.95); }
+    .m4-cell.found { background: var(--verde-acierto); color: var(--blanco-puro); animation: m4Pop .3s ease-out; }
+    .m4-cell.missed { background: var(--rojo-fallo); color: var(--blanco-puro); animation: m4Missed 1s infinite; z-index: 2; }
+    @keyframes m4Pop { 0% { transform: scale(.8); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    @keyframes m4Missed { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .m4-feedback { flex-shrink: 0; min-height: 1.2em; margin: 0; text-align: center; font-size: .82rem; font-weight: 700; color: var(--azul-oscuro); }
+    /* ===[ FIN ZONA BLOQUE 4 CSS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 5 CSS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       6. ESTILOS MÓDULO: BLOQUE 5 (AHORCADO) — juego de la compañera
+       Todo usa el prefijo .m5- para no chocar con la plantilla.
+       ========================================================================== */
+    .m5-wrap { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding-bottom: 8px; box-sizing: border-box; overflow-y: auto; }
+    .m5-top { flex-shrink: 0; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .m5-ronda {
+      background: var(--azul-oscuro); color: var(--amarillo-institucional); font-size: 0.72rem; font-weight: 800;
+      letter-spacing: .5px; text-transform: uppercase; padding: 6px 14px; border-radius: var(--radio-boton);
+    }
+    .m5-intentos {
+      background: var(--azul-oscuro); color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 0.78rem; font-weight: 700;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15); transition: background-color .3s;
+    }
+    .m5-intentos.peligro { background: var(--rojo-fallo); animation: m5Peligro 1s infinite; }
+    @keyframes m5Peligro { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .m5-dibujo { flex-shrink: 1; min-height: 60px; width: 114px; height: 110px; stroke: var(--azul-oscuro); stroke-width: 4.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .m5-dibujo .oculto { display: none; }
+    .m5-dibujo .visible { display: block; animation: m5Trazo .3s ease forwards; }
+    @keyframes m5Trazo { from { opacity: 0; } to { opacity: 1; } }
+    .m5-frase { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: center; padding: 0 4px; }
+    .m5-palabra { display: flex; gap: 2px; align-items: center; }
+    .m5-letra {
+      width: 17px; height: 26px; border-bottom: 2.5px solid var(--azul-oscuro);
+      display: flex; align-items: center; justify-content: center; font-size: .92rem; font-weight: 800; color: var(--azul-oscuro);
+    }
+    .m5-signo { color: var(--azul-oscuro); font-weight: 800; font-size: .92rem; }
+    .m5-letra.falto { color: var(--rojo-fallo); }
+    .m5-teclado { flex-shrink: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; }
+    .m5-tecla {
+      background: var(--blanco-puro); border: 2px solid rgba(6,56,83,0.1); color: var(--azul-oscuro);
+      font-family: inherit; font-weight: 700; font-size: 0.95rem; border-radius: 8px; padding: 6px 0; cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .15s;
+    }
+    .m5-tecla:active { transform: scale(0.92); }
+    .m5-tecla:disabled { cursor: default; }
+    .m5-tecla.correct { background: var(--verde-acierto); color: #fff; border-color: var(--verde-acierto); }
+    .m5-tecla.wrong { background: var(--rojo-fallo); color: #fff; border-color: var(--rojo-fallo); opacity: .5; }
+    .m5-feedback { flex-shrink: 0; min-height: 1.2em; margin: 0; text-align: center; font-size: .85rem; font-weight: 700; color: var(--azul-oscuro); }
+    .m5-sig { flex-shrink: 0; animation: none !important; box-shadow: 0 4px 10px rgba(6,56,83,0.25) !important; }
+    .m5-sig[hidden] { display: none !important; }
+    .m5-alerta { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; pointer-events: none; background: rgba(6,56,83,.18); animation: m5AlertaFondo 2.1s ease both; }
+    .m5-alerta[hidden] { display: none !important; }
+    .m5-alerta span {
+      display: block; padding: 14px 22px; border-radius: 18px; background: var(--rojo-fallo); color: #fff; border: 3px solid #fff;
+      box-shadow: 0 12px 32px rgba(6,56,83,.35); font-size: clamp(1.55rem, 7vw, 2.35rem); font-weight: 900; letter-spacing: .06em;
+      animation: m5AlertaTexto 2.1s ease both;
+    }
+    @keyframes m5AlertaFondo { 0%, 100% { opacity: 0; } 12%, 83% { opacity: 1; } }
+    @keyframes m5AlertaTexto { 0% { opacity: 0; transform: scale(.72); } 15% { opacity: 1; transform: scale(1.08); } 26%, 83% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.95); } }
+    @media (max-height: 640px) {
+      .m5-wrap { gap: 5px; }
+      .m5-dibujo { width: 84px; height: 80px; }
+      .m5-tecla { padding: 4px 0; font-size: 0.85rem; }
+      .m5-ronda { padding: 4px 12px; font-size: 0.66rem; }
+      .m5-sig { padding: 10px 16px !important; font-size: 0.95rem !important; }
+    }
+    @media (max-height: 560px) {
+      .m5-dibujo { width: 64px; height: 60px; }
+      .m5-tecla { padding: 3px 0; font-size: 0.8rem; }
+      .m5-teclado { gap: 3px; }
+    }
+    /* Pantallas bajitas: al terminar la frase el teclado ya no sirve; se oculta para que se vea todo */
+    @media (max-height: 640px) { .m5-wrap.cerrada .m5-teclado { display: none; } }
+    /* ===[ FIN ZONA BLOQUE 5 CSS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 6 CSS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       7. ESTILOS MÓDULO: BLOQUE 6 (RELACIONAR)
+       Todo usa el prefijo .m6- para no chocar con la plantilla.
+       ========================================================================== */
+    .m6-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 12px; box-sizing: border-box; overflow-y: auto; }
+    .m6-top { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .m6-estado {
+      background: var(--azul-oscuro); color: var(--amarillo-institucional);
+      font-size: 0.72rem; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+      padding: 6px 14px; border-radius: var(--radio-boton);
+    }
+    .m6-cuenta { font-size: 0.75rem; font-weight: 800; color: var(--azul-oscuro); }
+
+    /* Tablero: fotos | canal para las líneas | descripciones */
+    .m6-board {
+      flex: 1; min-height: 0; position: relative;
+      display: grid; grid-template-columns: minmax(64px, 30%) clamp(22px, 9%, 56px) 1fr;
+      background: var(--blanco-puro); border-radius: var(--radio-curvo);
+      padding: 8px; box-sizing: border-box; box-shadow: 0 3px 8px rgba(6,56,83,0.06);
+    }
+    .m6-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; position: relative; z-index: 2; }
+    .m6-col.izq { grid-column: 1; } .m6-col.der { grid-column: 3; }
+    .m6-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+    .m6-svg path { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+    .m6-svg path.dibujar { animation: m6Trazo .35s ease-out forwards; }
+    @keyframes m6Trazo { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+
+    .m6-card {
+      position: relative; flex: 1 1 0; min-height: 0; box-sizing: border-box;
+      border: 2.5px solid transparent; border-radius: 12px; cursor: pointer; padding: 0;
+      font-family: inherit; color: var(--azul-oscuro); background: var(--gris-fondo);
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+      transition: transform .15s, background .2s, border-color .2s, box-shadow .2s;
+    }
+    .m6-card:active { transform: scale(0.97); }
+    /* Foto con el nombre encima */
+    .m6-foto { overflow: hidden; background: #0f172a; }
+    .m6-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; border-radius: 9px; }
+    .m6-foto span {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 4px 3px; border-radius: 0 0 9px 9px;
+      background: linear-gradient(transparent, rgba(0,0,0,.8)); color: #fff;
+      font-size: 0.6rem; font-weight: 700; line-height: 1.1; text-align: center;
+    }
+    /* Descripción */
+    .m6-desc {
+      display: flex; align-items: center; text-align: left; padding: 3px 8px 3px 10px;
+      font-size: 0.8rem; font-weight: 600; line-height: 1.2; overflow: hidden;
+    }
+    /* Puntito "puerto" en el borde interior: de ahí sale la línea */
+    .m6-card::after {
+      content: ''; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; z-index: 3;
+      border-radius: 50%; background: #fff; border: 2.5px solid rgba(6,56,83,0.3); box-sizing: border-box;
+    }
+    .m6-col.izq .m6-card::after { right: -8px; }
+    .m6-col.der .m6-card::after { left: -8px; }
+
+    .m6-card.sel { border-color: var(--amarillo-institucional); box-shadow: 0 0 0 3px var(--azul-oscuro); animation: m6Pulso 1s ease-in-out infinite; }
+    .m6-desc.sel { background: var(--amarillo-institucional); }
+    .m6-card.sel::after { border-color: var(--azul-oscuro); background: var(--amarillo-institucional); }
+    @keyframes m6Pulso { 50% { box-shadow: 0 0 0 5px rgba(6,56,83,0.35); } }
+    .m6-card.unida { border-color: var(--c); }
+    .m6-desc.unida { background: #fff; }
+    .m6-card.unida::after { background: var(--c); border-color: var(--c); }
+    .m6-card.ok  { border-color: var(--verde-acierto); }
+    .m6-card.mal { border-color: var(--rojo-fallo); }
+    .m6-desc.ok  { background: #ecfdf5; color: #065f46; }
+    .m6-desc.mal { background: #fef2f2; color: #991b1b; }
+    .m6-card.ok::after  { background: var(--verde-acierto); border-color: var(--verde-acierto); }
+    .m6-card.mal::after { background: var(--rojo-fallo); border-color: var(--rojo-fallo); }
+    .m6-board.bloqueado .m6-card { pointer-events: none; }
+
+    .m6-verificar { flex-shrink: 0; animation: none !important; transition: opacity .2s; box-shadow: 0 4px 10px rgba(6,56,83,0.25) !important; }
+    .m6-verificar:disabled { opacity: .45; cursor: default; }
+    @media (max-height: 640px) {
+      .m6-wrap { gap: 6px; }
+      .m6-estado { padding: 4px 12px; font-size: 0.66rem; }
+      .m6-board { padding: 6px; }
+      .m6-col { gap: 5px; }
+    }
+    /* Modo pantalla muy pequeña: el texto nunca se corta, el tablero se desliza */
+    .m6-board.largo { flex: none; }
+    .m6-board.largo .m6-desc { flex: none; min-height: 52px; }
+    .m6-board.largo .m6-foto { min-height: 52px; }
+    /* ===[ FIN ZONA BLOQUE 6 CSS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       8. PANTALLA FINAL PODIO / RESUMEN
+       ========================================================================== */
+    .podio-screen {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; padding: 20px 14px; box-sizing: border-box;
+      background: var(--blanco-puro); border-radius: 26px; text-align: center;
+    }
+    .podio-trofeo { font-size: 3.2rem; margin: 2px 0; }
+    .podio-titulo { font-size: 1.4rem; font-weight: 900; color: var(--azul-oscuro); line-height: 1.1; margin: 0; }
+    .podio-equipo { font-size: 1rem; font-weight: 800; color: #64748b; margin-top: 4px; }
+    .podio-total {
+      background: var(--gris-fondo); border: 3px solid var(--azul-oscuro); border-radius: 20px;
+      padding: 12px 24px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .podio-total span { font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .podio-total strong { font-size: 2.6rem; font-weight: 900; color: var(--azul-oscuro); line-height: 1; }
+  
+    /* ---- Tiempo real: pausa, conexión y lobby ---- */
+    /* ==========================================================================
+       BARRA DE CRÉDITOS (parte inferior, en todos los bloques)
+       Ocupa su propio espacio: el área de juego se acomoda encima, nada queda tapado.
+       ========================================================================== */
+    .creditos-barra {
+      flex-shrink: 0; height: 26px; position: relative; z-index: 4; overflow: hidden;
+      display: flex; align-items: center;
+      background: var(--azul-oscuro); color: var(--blanco-puro);
+      border-top: 2px solid var(--amarillo-institucional);
+    }
+    .creditos-pista { display: flex; width: max-content; animation: creditosMover 60s linear infinite; will-change: transform; }
+    .creditos-texto { white-space: nowrap; font-size: 0.7rem; font-weight: 600; letter-spacing: .2px; padding-right: 48px; }
+    .creditos-texto b { color: var(--amarillo-institucional); font-weight: 800; }
+    .creditos-texto i { font-style: normal; color: var(--amarillo-institucional); padding: 0 10px; }
+    @keyframes creditosMover { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .pausa-overlay { position:absolute; inset:0; z-index:500; background:rgba(6,56,83,0.97); color:#fff; display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; gap:14px; }
+    .pausa-overlay.on { display:flex; }
+    .pausa-ic { font-size:3.6rem; line-height:1; }
+    .pausa-overlay h2 { margin:0; font-size:1.5rem; font-weight:900; color:var(--amarillo-institucional); text-transform:uppercase; }
+    .pausa-overlay p { margin:0; font-size:0.88rem; font-weight:600; line-height:1.4; max-width:300px; }
+    .net-banner { position:absolute; top:50px; left:0; right:0; z-index:450; background:var(--rojo-fallo); color:#fff; font-size:0.7rem; font-weight:800; text-align:center; padding:4px 8px; display:none; }
+    .net-banner.on { display:block; }
+    .select-options li.ocupado { opacity:0.45; cursor:not-allowed; text-decoration:line-through; }
+    .select-options li.ocupado::after { content:' 🔒'; text-decoration:none; display:inline-block; }
+    .select-institucional.bloqueado { pointer-events:none; }
+    .btn-siguiente:disabled { cursor:default; }
+
+    /* ---- Resumen de respuestas (pantalla aparte del anuncio final) ---- */
+    .resumen-overlay { position:absolute; inset:0; z-index:150; background:var(--gris-fondo); display:none; flex-direction:column; }
+    .resumen-overlay.on { display:flex; }
+    .resumen-top { flex-shrink:0; background:var(--azul-oscuro); color:var(--amarillo-institucional); padding:10px 14px; display:flex; align-items:center; gap:10px; }
+    .resumen-top h2 { margin:0; flex:1; font-size:0.92rem; font-weight:900; letter-spacing:0.5px; text-transform:uppercase; }
+    .resumen-volver { background:var(--amarillo-institucional); color:var(--azul-oscuro); border:none; border-radius:var(--radio-boton); padding:6px 14px; font-family:'Poppins',sans-serif; font-size:0.72rem; font-weight:800; cursor:pointer; }
+    .resumen-scroll { flex:1; min-height:0; overflow-y:auto; touch-action:pan-y; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:12px 12px 28px; display:flex; flex-direction:column; gap:12px; }
+    .rs-total { background:#fff; border:3px solid var(--azul-oscuro); border-radius:var(--radio-curvo); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .rs-total .eq { font-size:0.82rem; font-weight:800; color:var(--azul-oscuro); text-transform:uppercase; }
+    .rs-total .st { font-size:0.7rem; font-weight:700; color:#64748b; margin-top:2px; }
+    .rs-total .pt { font-size:1.6rem; font-weight:900; color:var(--azul-oscuro); line-height:1; white-space:nowrap; }
+    .rs-bloque { background:#fff; border-radius:var(--radio-curvo); overflow:hidden; box-shadow:0 3px 8px rgba(6,56,83,0.08); flex-shrink:0; }
+    .rs-bloque-head { background:var(--amarillo-institucional); color:var(--azul-oscuro); padding:8px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .rs-bloque-head .t { font-size:0.74rem; font-weight:900; text-transform:uppercase; }
+    .rs-bloque-head .p { font-size:0.7rem; font-weight:800; white-space:nowrap; }
+    .rs-item { display:flex; gap:8px; padding:8px 12px; border-top:1px solid #e5e7eb; font-size:0.74rem; line-height:1.3; color:#334155; }
+    .rs-ic { flex-shrink:0; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:900; color:#fff; margin-top:1px; }
+    .rs-ic.ok { background:var(--verde-acierto); } .rs-ic.mal { background:var(--rojo-fallo); } .rs-ic.neu { background:#94a3b8; }
+    .rs-body { flex:1; min-width:0; }
+    .rs-q { font-weight:700; color:var(--azul-oscuro); }
+    .rs-tu { margin-top:2px; font-weight:600; } .rs-tu.ok { color:#047857; } .rs-tu.mal { color:#b91c1c; } .rs-tu.neu { color:#64748b; }
+    .rs-cor { margin-top:2px; font-weight:600; color:#047857; }
+    .rs-vacio { padding:10px 12px; font-size:0.72rem; color:#64748b; }
+  </style>
+</head>
+<body>
+
+  <main class="mobile-container">
+    <!-- Header compartido -->
+    <header class="header-franja">
+      <img src="imagen/logo.png" alt="Logo" class="header-logo" onerror="this.src='https://placehold.co/120x40/ffe601/063853?text=Logo'">
+      <h1 class="header-titulo" id="app-header-titulo"></h1>
+    </header>
+
+    <!-- Contenido dinámico común -->
+    <section class="game-content" id="app-game-content">
+      <!-- Barra superior con Cronómetro y Equipo -->
+      <div class="top-bar-container" id="app-top-bar" style="display: none;">
+        <div class="timer-card">
+          <svg class="timer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 1.5"></path><path d="M10 2h4"></path><path d="M12 2v3"></path>
+          </svg>
+          <div class="timer-data">
+            <div class="timer-display"><span id="app-timer-text">00:00</span></div>
+            <span class="timer-unit">MIN</span>
+          </div>
+        </div>
+        <div class="team-badge-header" id="app-team-badge">EQUIPO</div>
+      </div>
+
+      <!-- Área de inyección de cada juego -->
+      <div class="dynamic-area" id="app-dynamic-area"></div>
+
+      <!-- Tarjeta de instrucciones inferior -->
+      <div class="instructions-card" id="app-instructions-card">
+        <p id="app-instructions-text">Selecciona tu equipo para comenzar la competencia.</p>
+      </div>
+
+      <!-- BOTÓN FLOTANTE TEMPORAL PARA FINALIZAR/SALTAR BLOQUE (solo con MODO_PRUEBAS = true) -->
+      <button id="btn-forzar-fin" class="btn-forzar-fin" style="display: none;">
+        ⚡ FINALIZAR RETO
+      </button>
+    </section>
+
+    <div class="net-banner" id="net-banner">Sin conexión con el servidor… reintentando</div>
+    <!-- BARRA DE CRÉDITOS (se mueve en bucle; para cambiar el texto, edita las dos líneas iguales) -->
+    <div class="creditos-barra" aria-label="Créditos">
+      <div class="creditos-pista" id="creditos-pista">
+        <span class="creditos-texto"><b>CRÉDITOS</b><i>★</i><b>PROCURADURÍA GENERAL DE LA NACIÓN</b><i>★</i><b>Organización y coordinación:</b> DAE y Grupo de Bienestar y Seguridad y Salud en el Trabajo<i>★</i><b>Agradecimientos especiales:</b> A todos los funcionarios y participantes que hicieron parte de esta experiencia de integración, diversión y espíritu deportivo<i>★</i><b>RETO DEPORTIVO 360</b><i>★</i>¡El deporte nos une, el bienestar nos impulsa y el trabajo en equipo nos fortalece!<i>★</i><b>¡GRACIAS POR PARTICIPAR!</b><i>★</i></span>
+        <span class="creditos-texto" aria-hidden="true"><b>CRÉDITOS</b><i>★</i><b>PROCURADURÍA GENERAL DE LA NACIÓN</b><i>★</i><b>Organización y coordinación:</b> DAE y Grupo de Bienestar y Seguridad y Salud en el Trabajo<i>★</i><b>Agradecimientos especiales:</b> A todos los funcionarios y participantes que hicieron parte de esta experiencia de integración, diversión y espíritu deportivo<i>★</i><b>RETO DEPORTIVO 360</b><i>★</i>¡El deporte nos une, el bienestar nos impulsa y el trabajo en equipo nos fortalece!<i>★</i><b>¡GRACIAS POR PARTICIPAR!</b><i>★</i></span>
+      </div>
+    </div>
+    <script>
+      /* Misma velocidad de lectura sin importar el largo del texto (unos 40 píxeles por segundo) */
+      (function () {
+        const p = document.getElementById('creditos-pista');
+        const ajustar = () => { const w = p.scrollWidth / 2; if (w) p.style.animationDuration = Math.round(w / 40) + 's'; };
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustar);
+        window.addEventListener('load', ajustar);
+        ajustar();
+      })();
+    </script>
+
+    <div class="pausa-overlay" id="pausa-overlay">
+      <div class="pausa-ic" id="pausa-ic">⏸</div>
+      <h2 id="pausa-titulo">Juego en pausa</h2>
+      <p id="pausa-texto">Espera a que el administrador reanude la competencia.</p>
+    </div>
+
+    <!-- Pantalla de resumen de respuestas (se abre desde el podio) -->
+    <div class="resumen-overlay" id="resumen-overlay">
+      <div class="resumen-top">
+        <h2>Resumen de respuestas</h2>
+        <button class="resumen-volver" id="resumen-volver">← Volver</button>
+      </div>
+      <div class="resumen-scroll" id="resumen-scroll"></div>
+    </div>
+
+    <!-- Modal Universal de Resultados por Bloque -->
+    <div id="modal-resultados" class="modal-overlay">
+      <div class="modal-card">
+        <div id="modal-badge-texto" class="modal-badge">RETO COMPLETADO</div>
+        <div class="modal-score" id="resumen-puntaje">0 <span>pts</span></div>
+        <div class="modal-metrics">
+          <div class="metric-box correct">
+            <span class="metric-value" id="resumen-correctas">0</span>
+            <span class="metric-label">Aciertos</span>
+          </div>
+          <div class="metric-box wrong">
+            <span class="metric-value" id="resumen-incorrectas">0</span>
+            <span class="metric-label">Fallos</span>
+          </div>
+          <div class="metric-box time full-width">
+            <span class="metric-value" id="resumen-tiempo">00:00 MIN</span>
+            <span class="metric-label">Tiempo invertido</span>
+          </div>
+        </div>
+        <button class="btn-siguiente" id="btn-modal-siguiente">
+          SIGUIENTE
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       ORQUESTADOR CENTRAL (MOTOR DEL RETO 360)
+       ========================================================================== */
+    /* Interruptor del botón de prueba "FINALIZAR RETO".
+       true  = visible (pruebas) · false = oculto (evento real) */
+    const MODO_PRUEBAS = false;
+
+    const App = {
+      equipo: { id: '', nombre: '' },
+      puntajeTotal: 0,
+      bloqueActual: 0, // 0 = Menú, 1..6 = Bloques, 7 = Podio final
+      
+      tiempoRestante: 0,
+      tiempoInicial: 0,
+      timerInterval: null,
+      cronometroActivo: false,
+
+      pausado: false,
+
+      /* Historial de respuestas por bloque (para la pantalla de resumen final).
+         Se guarda en el dispositivo para sobrevivir a recargas. */
+      hist: null,
+
+      histCargar() {
+        try {
+          const h = JSON.parse(Net.leer('d360_hist') || 'null');
+          if (h && String(h.eq) === String(this.equipo.id) && h.bloques) { this.hist = h; return; }
+        } catch (e) {}
+        this.hist = { eq: String(this.equipo.id), bloques: {} };
+      },
+
+      registrarBloque(n, datos) {
+        if (!this.hist || String(this.hist.eq) !== String(this.equipo.id)) this.histCargar();
+        this.hist.bloques[n] = datos;
+        Net.guardar('d360_hist', JSON.stringify(this.hist));
+      },
+
+      init() {
+        this.bloqueActual = 0;
+        this.puntajeTotal = 0;
+        Net.arrancar();
+      },
+
+      /* Pausa global: congela interfaz, cronómetros y audio/video */
+      setPausa(on, titulo, texto, icono) {
+        const ov = document.getElementById('pausa-overlay');
+        if (on) {
+          if (titulo) document.getElementById('pausa-titulo').textContent = titulo;
+          if (texto) document.getElementById('pausa-texto').textContent = texto;
+          if (icono) document.getElementById('pausa-ic').textContent = icono;
+        }
+        if (on === this.pausado) return;
+        this.pausado = on;
+        ov.classList.toggle('on', on);
+        document.querySelectorAll('audio, video').forEach(m => {
+          if (on) { if (!m.paused) { m.dataset.d360 = '1'; m.pause(); } }
+          else if (m.dataset.d360) { delete m.dataset.d360; m.play().catch(() => {}); }
+        });
+      },
+
+      setTitulo(txt) {
+        document.getElementById('app-header-titulo').textContent = txt;
+      },
+
+      setInstrucciones(html) {
+        document.getElementById('app-instructions-text').innerHTML = html;
+      },
+
+      mostrarTopBar(visible) {
+        document.getElementById('app-top-bar').style.display = visible ? 'flex' : 'none';
+        if (visible && this.equipo.nombre) {
+          document.getElementById('app-team-badge').textContent = this.equipo.nombre;
+        }
+      },
+
+      mostrarBotonFin(visible) {
+        const btn = document.getElementById('btn-forzar-fin');
+        if (!btn) return;
+        if (MODO_PRUEBAS && visible && this.bloqueActual >= 1 && this.bloqueActual <= 5) {
+          btn.style.display = 'flex';
+          btn.onclick = () => this.forzarFinBloqueActual();
+        } else {
+          btn.style.display = 'none';
+        }
+      },
+
+      forzarFinBloqueActual() {
+        if (this.bloqueActual === 1) ModuloBloque1.finalizar(true);
+        else if (this.bloqueActual === 2) ModuloBloque2.finalizar(true);
+        else if (this.bloqueActual === 3) ModuloBloque3.finalizar(true);
+        else if (this.bloqueActual === 4) ModuloBloque4.finalizar(true);
+        else if (this.bloqueActual === 5) ModuloBloque5.finalizar(true);
+        else if (this.bloqueActual === 6) ModuloBloque6.finalizar(true);
+      },
+
+      formatearTiempo(segundos) {
+        const min = Math.floor(segundos / 60);
+        const sec = segundos % 60;
+        return `${min < 10 ? '0' : ''}${min}:${sec < 10 ? '0' : ''}${sec}`;
+      },
+
+      iniciarCronometro(segundos, onTerminar) {
+        clearInterval(this.timerInterval);
+        this.tiempoInicial = segundos;
+        this.tiempoRestante = segundos;
+        this.cronometroActivo = true;
+        const el = document.getElementById('app-timer-text');
+        el.textContent = this.formatearTiempo(this.tiempoRestante);
+
+        this.timerInterval = setInterval(() => {
+          if (this.pausado) return;
+          this.tiempoRestante--;
+          el.textContent = this.formatearTiempo(this.tiempoRestante);
+          if (this.tiempoRestante <= 0) {
+            clearInterval(this.timerInterval);
+            this.cronometroActivo = false;
+            if (typeof onTerminar === 'function') onTerminar(false);
+          }
+        }, 1000);
+      },
+
+      detenerCronometro() {
+        clearInterval(this.timerInterval);
+        this.cronometroActivo = false;
+      },
+
+      /* CORTINA DE INTRO SIN PARPADEO */
+      mostrarIntro(numero, titulo, onTerminar) {
+        const cont = document.querySelector('.mobile-container') || document.body;
+        const ov = document.createElement('div');
+        ov.className = 'ib-overlay';
+        ov.innerHTML = `
+          <div class="ib-fondo"></div>
+          <div class="ib-onda"></div><div class="ib-onda"></div><div class="ib-onda"></div>
+          <div class="ib-contenido">
+            <div class="ib-etiqueta">Bloque</div>
+            <div class="ib-numero">${numero}</div>
+            <div class="ib-linea"></div>
+            <div class="ib-titulo">${titulo}</div>
+          </div>
+        `;
+        cont.appendChild(ov);
+
+        // Desvanecimiento suave
+        setTimeout(() => ov.classList.add('ib-salida'), 3000);
+        setTimeout(() => {
+          if (ov.parentNode) ov.parentNode.removeChild(ov);
+          if (typeof onTerminar === 'function') onTerminar();
+        }, 3700);
+      },
+
+      abrirModalResultados({ completado, puntos, correctas, incorrectas, segundosUsados, detalle, onAvanzar }) {
+        this.detenerCronometro();
+        this.mostrarBotonFin(false);
+        this.puntajeTotal += Math.round(puntos);
+        this.registrarBloque(this.bloqueActual, { puntos: Math.round(puntos), segundos: segundosUsados, completado: !!completado, items: detalle || null });
+        Net.reportar(this.bloqueActual, Math.round(puntos), segundosUsados);
+
+        document.getElementById('modal-badge-texto').textContent = completado ? "RETO COMPLETADO" : "TIEMPO AGOTADO";
+        document.getElementById('resumen-puntaje').innerHTML = `${Math.round(puntos)} <span>pts</span>`;
+        document.getElementById('resumen-correctas').textContent = correctas;
+        document.getElementById('resumen-incorrectas').textContent = incorrectas;
+        document.getElementById('resumen-tiempo').textContent = `${this.formatearTiempo(segundosUsados)} MIN`;
+
+        const modal = document.getElementById('modal-resultados');
+        const btn = document.getElementById('btn-modal-siguiente');
+        modal.classList.add('active');
+
+        btn.onclick = () => {
+          modal.classList.remove('active');
+          if (typeof onAvanzar === 'function') onAvanzar();
+        };
+      },
+
+      /* TRANSICIÓN CORREGIDA: MONTA EL BLOQUE DETRÁS DE LA CORTINA INMEDIATAMENTE */
+      avanzarSiguienteBloque() {
+        this.bloqueActual++;
+        // salta los retos que el servidor ya tiene registrados (p. ej. tras un reenvío del admin)
+        while (this.bloqueActual >= 1 && this.bloqueActual <= 6 && Net.retoRegistrado(this.bloqueActual)) this.bloqueActual++;
+        this.detenerCronometro();
+
+        if (this.bloqueActual >= 1 && this.bloqueActual <= 6) {
+          const cfg = [
+            null,
+            { num: 1, titulo: "MENTE DEPORTIVA", modulo: ModuloBloque1 },
+            { num: 2, titulo: "ADIVINA LA BARRA", modulo: ModuloBloque2 },
+            { num: 3, titulo: "ADIVINA EL PERSONAJE", modulo: ModuloBloque3 },
+            { num: 4, titulo: "SOPA DE LETRAS", modulo: ModuloBloque4 },
+            { num: 5, titulo: "AHORCADO", modulo: ModuloBloque5 },
+            { num: 6, titulo: "RELACIONAR", modulo: ModuloBloque6 }
+          ][this.bloqueActual];
+
+          // 1. Lanza la cortina animada (z-index 300, 100% opaca)
+          this.mostrarIntro(cfg.num, cfg.titulo, () => {
+            // Cuando la cortina termina de desvanecerse, activa el reloj/interacción
+            this.mostrarBotonFin(true);
+            cfg.modulo.arrancar();
+          });
+
+          // 2. Monta el nuevo bloque DETRÁS de la cortina DE INMEDIATO
+          // Al desvanecerse la cortina, JAMÁS se ve el bloque anterior
+          cfg.modulo.preparar();
+        } else {
+          ModuloPodio.iniciar();
+        }
+      }
+    };
+
+    /* ==========================================================================
+       CONEXIÓN EN TIEMPO REAL (Google Apps Script + Google Sheets)
+       El servidor es la fuente única de verdad: estado, reloj, grupos y puntajes.
+       ========================================================================== */
+    const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const Net = {
+      URL: 'https://script.google.com/macros/s/AKfycbwpn5XvyEAIqTrD_NdvM5GUdSAyMSzFb5CZLqJSQtaX5c1ckAajhAlN1y2hOUkPIFhM/exec',
+      POLL_MS: 2000,
+      RETRASO_INICIO_MS: 5000,   // todos los equipos arrancan en t0 + 5 s (hora del servidor)
+      token: null,
+      estado: null,
+      offset: 0,                 // hora servidor - hora local
+      cola: [],
+      enviando: false,
+      ocupadoTick: false,
+      iniciado: false,
+      jugando: false,
+      esperandoInicio: false,
+      eligioEn: 0,
+      _mem: {},
+
+      guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { this._mem[k] = v; } },
+      leer(k) { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) {} return this._mem[k] || null; },
+      borrar(k) { try { localStorage.removeItem(k); } catch (e) {} delete this._mem[k]; },
+
+      obtenerToken() {
+        let t = this.leer('d360_token');
+        if (!t) {
+          try { t = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join(''); }
+          catch (e) { t = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + Date.now().toString(36)).padEnd(24, 'x'); }
+          this.guardar('d360_token', t);
+        }
+        return t;
+      },
+
+      /* Envío por POST (para la foto del equipo). Texto plano para evitar bloqueos del navegador. */
+      async post(datos) {
+        const ctl = new AbortController();
+        const to = setTimeout(() => ctl.abort(), 30000);
+        try {
+          const r = await fetch(this.URL, { method: 'POST', body: JSON.stringify(datos), signal: ctl.signal, cache: 'no-store' });
+          return await r.json();
+        } finally { clearTimeout(to); }
+      },
+
+      async api(params) {
+        const qs = new URLSearchParams(params).toString();
+        const ctl = new AbortController();
+        const to = setTimeout(() => ctl.abort(), 10000);
+        try {
+          const r = await fetch(this.URL + '?' + qs, { signal: ctl.signal, cache: 'no-store' });
+          return await r.json();
+        } finally { clearTimeout(to); }
+      },
+
+      mostrarConectando(msg) {
+        App.setTitulo('');   // en el inicio solo se ve el logo
+        App.mostrarTopBar(false);
+        App.setInstrucciones('Conectando con el servidor…');
+        document.getElementById('app-dynamic-area').innerHTML =
+          '<div style="text-align:center;font-weight:800;color:var(--azul-oscuro);padding:20px;">' + escHtml(msg) + '</div>';
+      },
+
+      async arrancar() {
+        this.token = this.obtenerToken();
+        try { this.cola = JSON.parse(this.leer('d360_cola') || '[]'); } catch (e) { this.cola = []; }
+        this.mostrarConectando('Conectando con el servidor…');
+        await this.flush();          // reenvía puntajes pendientes antes de restaurar la sesión
+        await this.tick();
+        setInterval(() => this.tick(), this.POLL_MS);
+      },
+
+      setOnline(on) {
+        const b = document.getElementById('net-banner');
+        if (b) b.classList.toggle('on', !on);
+      },
+
+      async tick() {
+        if (this.ocupadoTick) return;
+        this.ocupadoTick = true;
+        const t0 = Date.now();
+        try {
+          const s = await this.api({ accion: 'estado', token: this.token });
+          const t1 = Date.now();
+          if (!s || !s.ok) throw new Error((s && s.error) || 'Error de servidor');
+          this.offset = s.serverNow - (t0 + t1) / 2;
+          this.setOnline(true);
+          this.estado = s;
+          this.procesar(s);
+          this.flush();
+        } catch (e) {
+          this.setOnline(false);
+          if (!this.iniciado) this.mostrarConectando('No se pudo conectar. Reintentando…');
+        } finally { this.ocupadoTick = false; }
+      },
+
+      procesar(s) {
+        // Expulsado por el administrador: pantalla de salida y se detiene todo
+        if (s.expulsado) {
+          if (!this.expulsado) {
+            this.expulsado = true;
+            this.cola = []; this.guardarCola();
+            App.detenerCronometro();
+            App.setPausa(true, 'Fuera de la competencia', 'El administrador retiró a tu equipo de la competencia.', '🚫');
+          }
+          return;
+        }
+        if (this.expulsado) { location.reload(); return; }   // fue readmitido
+
+        const mio = s.miEquipo != null ? s.equipos.find(e => e.id === s.miEquipo) : null;
+
+        // Sesión perdida: el admin reinició o liberó este grupo
+        if (this.iniciado && App.equipo.id && !mio && (Date.now() - this.eligioEn) > 8000) {
+          this.borrar('d360_cola');
+          location.reload();
+          return;
+        }
+
+        // El admin envió a este grupo a otro reto: se recarga y retoma donde le corresponde
+        if (mio) {
+          if (this.movVisto === undefined) this.movVisto = mio.mov || 0;
+          else if ((mio.mov || 0) !== this.movVisto) { this.borrar('d360_cola'); location.reload(); return; }
+        }
+
+        if (!this.iniciado) { this.iniciado = true; this.montarInicial(s, mio); }
+
+        if (mio) {
+          App.equipo.nombre = mio.nombre;
+          const badge = document.getElementById('app-team-badge');
+          if (badge) badge.textContent = mio.nombre;
+        }
+
+        this.aplicarEstadoGlobal(s, mio);
+        if (ModuloMenu.montado) ModuloMenu.refrescar(s);
+        if (!this.jugando && App.equipo.id && (s.estado === 'en_curso' || s.estado === 'pausada')) this.programarInicio(s);
+        // Podio en pantalla pero el servidor aún le tiene retos pendientes: vuelve a jugarlos
+        if (App.bloqueActual >= 7 && mio && !mio.terminado && mio.bloque >= 1 && mio.bloque <= 6 &&
+            !this.cola.length && !this.enviando && (s.estado === 'en_curso' || s.estado === 'pausada')) {
+          this.pendCont = (this.pendCont || 0) + 1;
+          if (this.pendCont >= 3) { location.reload(); return; }
+        } else this.pendCont = 0;
+        this.actualizarPodio(s, mio);
+      },
+
+      retoRegistrado(n) {
+        const s = this.estado;
+        if (!s || s.miEquipo == null) return false;
+        const e = s.equipos.find(x => x.id === s.miEquipo);
+        return !!(e && e.pts && e.pts[n - 1] !== null && e.pts[n - 1] !== undefined);
+      },
+
+      montarInicial(s, mio) {
+        if (mio) {
+          App.equipo = { id: String(mio.id), nombre: mio.nombre };
+          App.puntajeTotal = mio.total;
+          if (mio.terminado || mio.bloque > 6) {
+            this.jugando = true; App.bloqueActual = 7; ModuloPodio.iniciar(); return;
+          }
+          if (s.estado === 'en_curso' || s.estado === 'pausada') {
+            this.jugando = true;
+            App.bloqueActual = Math.max(1, mio.bloque) - 1;   // retoma en el bloque en que iba
+            App.avanzarSiguienteBloque();
+            return;
+          }
+        }
+        ModuloMenu.mount();
+      },
+
+      aplicarEstadoGlobal(s, mio) {
+        if (s.estado === 'pausada') {
+          App.setPausa(true, 'Juego en pausa', 'El administrador pausó la competencia. Espera a que se reanude.', '⏸');
+        } else if (s.estado === 'finalizada' && !(mio && mio.terminado)) {
+          const pts = mio ? ('Tu puntaje: ' + mio.total + ' pts. ') : '';
+          App.setPausa(true, 'Competencia finalizada', pts + 'Gracias por participar.', '🏁');
+        } else {
+          App.setPausa(false);
+        }
+      },
+
+      programarInicio(s) {
+        if (this.esperandoInicio) return;
+        this.esperandoInicio = true;
+        const objetivo = (s.t0 - this.offset) + this.RETRASO_INICIO_MS;   // t0 + 5 s en reloj local
+        const lanzar = () => {
+          this.jugando = true;
+          this.esperandoInicio = false;
+          ModuloMenu.detenerCuenta();
+          ModuloMenu.montado = false;
+          App.avanzarSiguienteBloque();
+        };
+        if (objetivo - Date.now() <= 0) lanzar();
+        else { ModuloMenu.cuentaAtras(objetivo); setTimeout(lanzar, objetivo - Date.now()); }
+      },
+
+      reportar(bloque, pts, seg) {
+        if (this.expulsado) return;
+        pts = Math.max(0, Math.min(100, Math.round(pts)));
+        seg = Math.max(0, Math.round(seg));
+        this.cola.push({ id: Number(App.equipo.id), bloque, pts, seg, fallos: 0 });
+        this.guardarCola();
+        this.flush();
+      },
+
+      guardarCola() { this.guardar('d360_cola', JSON.stringify(this.cola)); },
+
+      async flush() {
+        if (this.enviando || !this.cola.length) return;
+        this.enviando = true;
+        try {
+          while (this.cola.length) {
+            const it = this.cola[0];
+            let r;
+            try {
+              r = await this.api({ accion: 'puntaje', id: it.id, token: this.token, bloque: it.bloque, pts: it.pts, seg: it.seg });
+            } catch (e) { break; }
+            if (r && r.ok) { this.cola.shift(); continue; }
+            const msg = (r && r.error) || '';
+            if (/ya fue registrado/.test(msg)) { this.cola.shift(); continue; }
+            if (/no está en curso/.test(msg)) break;                      // pausa: se reintenta luego
+            it.fallos = (it.fallos || 0) + 1;
+            if (/supera el tiempo/.test(msg)) it.seg = Math.max(0, it.seg - 5);
+            if (it.fallos > 8) { this.cola.shift(); continue; }
+            break;
+          }
+        } finally {
+          this.enviando = false;
+          this.guardarCola();
+          this.actualizarSync();
+        }
+      },
+
+      actualizarSync() {
+        const el = document.getElementById('podio-sync');
+        if (el) el.textContent = this.cola.length ? '⏳ Enviando resultados…' : '✅ Resultados enviados';
+      },
+
+      actualizarPodio(s, mio) {
+        if (App.bloqueActual < 7 || !mio) return;
+        const t = document.getElementById('podio-total');
+        if (t) t.textContent = mio.total + ' PTS';
+        const p = document.getElementById('podio-puesto');
+        if (p) {
+          const pos = s.ranking.indexOf(mio.id) + 1;
+          p.textContent = (mio.clasificado ? '✅ ¡Tu equipo clasificó! · ' : '') + (pos ? 'Puesto actual: ' + pos + ' de ' + s.ranking.length : '');
+        }
+        this.actualizarSync();
+      }
+    };
+
+    /* ==========================================================================
+       MÓDULO 0: MENÚ DE INICIO / SELECCIÓN DE EQUIPO (LOBBY EN TIEMPO REAL)
+       ========================================================================== */
+    const ModuloMenu = {
+      /* Los mismos 22 emojis que acepta el servidor (Code.gs → EMOJIS) */
+      EMOJIS: ['🎄', '🎅', '🤶', '⛄', '🦌', '🎁', '🔔', '⭐', '🍪', '🧦', '🎉',
+               '⚽', '🏀', '🏐', '🎾', '🏓', '🎳', '🥊', '🚴', '🏆', '🥇', '🎯'],
+      montado: false,
+      eligiendo: false,
+      miId: null,
+      firma: '',
+      _cd: null,
+
+      mount() {
+        this.montado = true;
+        this.miId = null;
+        this.fotoGuardada = false;
+        this.miEmoji = '';
+        this.tomados = new Set();
+        this.firma = '';
+        App.setTitulo("");   // en el inicio solo se ve el logo
+        App.mostrarTopBar(false);
+        App.setInstrucciones("Selecciona tu equipo. <strong>Una vez elegido no se puede cambiar.</strong> El administrador iniciará la competencia.");
+
+        const area = document.getElementById('app-dynamic-area');
+        area.innerHTML = `
+          <div class="menu-screen">
+            <div class="menu-wrapper">
+              <h2 style="font-size:1.3rem; font-weight:900; color:var(--azul-oscuro); text-align:center; margin:0;">SELECCIONA TU GRUPO</h2>
+              <div class="caja-desplegable" id="caja-desplegable">
+                <div class="select-institucional" id="select-trigger">
+                  <span id="select-text">Elige un equipo...</span>
+                  <div class="arrow"></div>
+                </div>
+                <ul class="select-options" id="select-options"></ul>
+              </div>
+              <button id="btn-iniciar" class="btn-siguiente" style="animation:none; opacity:.6;" disabled>ELIGE TU GRUPO</button>
+            </div>
+          </div>
+        `;
+
+        const caja = document.getElementById('caja-desplegable');
+        const trigger = document.getElementById('select-trigger');
+        const ul = document.getElementById('select-options');
+
+        trigger.onclick = (e) => { e.stopPropagation(); if (!this.miId) caja.classList.toggle('active'); };
+        ul.onclick = (e) => {
+          const li = e.target.closest('li');
+          if (!li || li.classList.contains('ocupado') || this.miId) return;
+          this.elegir(Number(li.dataset.value), li.dataset.nombre);
+        };
+        document.onclick = (e) => { if (!caja.contains(e.target)) caja.classList.remove('active'); };
+
+        if (Net.estado) this.refrescar(Net.estado);
+      },
+
+      refrescar(s) {
+        const ul = document.getElementById('select-options');
+        if (!ul) return;
+        const firma = s.equipos.map(e => e.id + ':' + e.nombre + ':' + (e.ocupado ? 1 : 0) + (e.expulsado ? 'x' : '')).join('|') + '|' + s.miEquipo;
+        if (firma !== this.firma) {
+          this.firma = firma;
+          ul.innerHTML = s.equipos.map(e => {
+            const mio = e.id === s.miEquipo;
+            const bloqueado = (e.ocupado && !mio) || e.expulsado;
+            return `<li data-value="${e.id}" data-nombre="${escHtml(e.nombre)}" class="${bloqueado ? 'ocupado' : ''}">${escHtml(e.nombre)}</li>`;
+          }).join('');
+        }
+        if (s.miEquipo != null && !this.miId) {
+          const e = s.equipos.find(x => x.id === s.miEquipo);
+          if (e) { App.equipo = { id: String(e.id), nombre: e.nombre }; this.fijar(e.nombre); }
+        }
+        // emojis: los que ya eligieron otros grupos se ocultan; el mío se fija
+        this.tomados = new Set(s.equipos.filter(e => e.emoji && e.id !== s.miEquipo).map(e => e.emoji));
+        if (s.miEquipo != null) {
+          const e = s.equipos.find(x => x.id === s.miEquipo);
+          if (e && e.emoji && e.emoji !== this.miEmoji) { this.miEmoji = e.emoji; this.mostrarEmojis(); }
+        }
+        this.pintarEmojis();
+        if (s.miEquipo != null && !this.subiendo) {
+          const e = s.equipos.find(x => x.id === s.miEquipo);
+          const tiene = !!(e && e.fotoMs);
+          const reciente = this.fotoEn && Date.now() - this.fotoEn < 10000;   // respuesta vieja del servidor
+          if (tiene !== !!this.fotoGuardada && !(reciente && !tiene)) { this.fotoGuardada = tiene; this.marcarFoto(tiene); }
+        }
+        const btn = document.getElementById('btn-iniciar');
+        if (s.estado === 'finalizada' && !this.miId && btn) btn.textContent = 'COMPETENCIA FINALIZADA';
+      },
+
+      fijar(nombre) {
+        this.miId = App.equipo.id;
+        const text = document.getElementById('select-text');
+        const trigger = document.getElementById('select-trigger');
+        const caja = document.getElementById('caja-desplegable');
+        const btn = document.getElementById('btn-iniciar');
+        if (text) { text.textContent = nombre + ' 🔒'; text.style.color = 'var(--azul-oscuro)'; }
+        if (trigger) trigger.classList.add('bloqueado');
+        if (caja) caja.classList.remove('active');
+        if (btn) btn.textContent = 'ESPERANDO AL ADMINISTRADOR…';
+        const w = document.querySelector('.menu-wrapper');
+        if (w) w.classList.add('fijo');
+        this.mostrarEmojis();
+      },
+
+      /* ---------- Emoji del equipo (obligatorio, uno por equipo) ---------- */
+      mostrarEmojis() {
+        const caja = document.getElementById('caja-desplegable');
+        if (!caja || !this.miId) return;
+        let div = document.getElementById('emoji-equipo');
+        if (!div) {
+          div = document.createElement('div');
+          div.className = 'emoji-equipo'; div.id = 'emoji-equipo';
+          caja.insertAdjacentElement('afterend', div);
+        }
+        const text = document.getElementById('select-text');
+        if (this.miEmoji) {
+          div.innerHTML = `<div class="emoji-elegido"><b>${escHtml(this.miEmoji)}</b><span>Emoji de tu equipo ✓</span></div>`;
+          if (text && App.equipo) text.textContent = this.miEmoji + ' ' + App.equipo.nombre + ' 🔒';
+          App.setInstrucciones("<strong>¡Listo!</strong> Si quieren, suban una foto del equipo. La competencia comenzará cuando el administrador la inicie.");
+          this.mostrarFoto();
+          return;
+        }
+        div.innerHTML = `
+          <div class="emoji-titulo">Elige el emoji de tu equipo<span>Los que ya eligieron otros grupos desaparecen.</span></div>
+          <div class="emoji-grid" id="emoji-grid">
+            ${this.EMOJIS.map(em => `<button type="button" class="emoji-btn" data-e="${em}" aria-label="Emoji ${em}">${em}</button>`).join('')}
+          </div>`;
+        div.querySelectorAll('.emoji-btn').forEach(b => b.onclick = () => this.elegirEmoji(b.dataset.e));
+        App.setInstrucciones("<strong>¡Grupo reservado!</strong> Ahora elijan el emoji que representará a su equipo.");
+        this.pintarEmojis();
+      },
+
+      pintarEmojis() {
+        document.querySelectorAll('.emoji-btn').forEach(b => { b.hidden = this.tomados.has(b.dataset.e); });
+      },
+
+      async elegirEmoji(em) {
+        if (this.eligiendoEmoji || this.miEmoji || !App.equipo) return;
+        if (!window.confirm('¿Elegir ' + em + ' como emoji de tu equipo?\nNo se podrá cambiar.')) return;
+        this.eligiendoEmoji = true;
+        document.querySelectorAll('.emoji-btn').forEach(b => b.disabled = true);
+        try {
+          const r = await Net.api({ accion: 'emoji', id: App.equipo.id, token: Net.token, emoji: em });
+          if (r && r.ok) { this.miEmoji = r.emoji || em; this.mostrarEmojis(); }
+          else {
+            window.alert((r && r.error) || 'No se pudo guardar el emoji. Intenta de nuevo.');
+            if (r && /otro grupo/.test(r.error || '')) { this.tomados.add(em); }
+          }
+        } catch (e) {
+          window.alert('Sin conexión con el servidor. Intenta de nuevo.');
+        } finally {
+          this.eligiendoEmoji = false;
+          document.querySelectorAll('.emoji-btn').forEach(b => b.disabled = false);
+          this.pintarEmojis();
+          Net.tick();
+        }
+      },
+
+      /* ---------- Foto del equipo (opcional) ---------- */
+      mostrarFoto() {
+        if (document.getElementById('foto-equipo')) return;
+        const caja = document.getElementById('caja-desplegable');
+        if (!caja) return;
+        const div = document.createElement('div');
+        div.className = 'foto-equipo'; div.id = 'foto-equipo';
+        div.innerHTML = `
+          <div class="foto-prev" id="foto-prev">📷</div>
+          <div class="foto-info"><b>Foto del equipo</b><span id="foto-estado">Opcional: tómense una foto grupal.</span></div>
+          <button type="button" class="btn-foto" id="btn-foto">SUBIR FOTO</button>
+          <input type="file" id="foto-input" accept="image/*" hidden>`;
+        (document.getElementById('emoji-equipo') || caja).insertAdjacentElement('afterend', div);
+        const input = document.getElementById('foto-input');
+        document.getElementById('btn-foto').onclick = () => input.click();
+        input.onchange = () => { const f = input.files && input.files[0]; input.value = ''; if (f) this.subirFoto(f); };
+        if (this.fotoGuardada) this.marcarFoto(true);
+      },
+
+      marcarFoto(ok, texto) {
+        const div = document.getElementById('foto-equipo');
+        const est = document.getElementById('foto-estado');
+        const btn = document.getElementById('btn-foto');
+        if (!div || !est) return;
+        div.classList.toggle('lista', !!ok);
+        est.className = ok ? 'ok' : (texto ? 'mal' : '');
+        est.textContent = texto || (ok ? '✓ Foto guardada. Pueden cambiarla.' : 'Opcional: tómense una foto grupal.');
+        if (btn) btn.textContent = ok ? 'CAMBIAR' : 'SUBIR FOTO';
+      },
+
+      /* Recorta al centro, la deja cuadrada y pequeña (cabe en una celda del Sheet) */
+      async prepararFoto(file) {
+        const url = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = url; });
+          const lado = Math.min(img.naturalWidth, img.naturalHeight);
+          const sx = (img.naturalWidth - lado) / 2, sy = (img.naturalHeight - lado) / 2;
+          for (const [tam, cal] of [[320, 0.8], [320, 0.65], [280, 0.6], [240, 0.55], [200, 0.5]]) {
+            const c = document.createElement('canvas'); c.width = c.height = tam;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, tam, tam);
+            ctx.drawImage(img, sx, sy, lado, lado, 0, 0, tam, tam);
+            const d = c.toDataURL('image/jpeg', cal);
+            if (d.length <= 45000) return d;
+          }
+          throw new Error('grande');
+        } finally { URL.revokeObjectURL(url); }
+      },
+
+      async subirFoto(file) {
+        if (this.subiendo || !App.equipo) return;
+        this.subiendo = true;
+        const btn = document.getElementById('btn-foto');
+        if (btn) btn.disabled = true;
+        this.marcarFoto(false, 'Preparando la foto…');
+        try {
+          const foto = await this.prepararFoto(file);
+          const prev = document.getElementById('foto-prev');
+          if (prev) prev.innerHTML = `<img src="${foto}" alt="Foto del equipo">`;
+          this.marcarFoto(false, 'Enviando…');
+          const r = await Net.post({ accion: 'foto', id: App.equipo.id, token: Net.token, foto });
+          if (r && r.ok) { this.fotoGuardada = true; this.fotoEn = Date.now(); this.marcarFoto(true); }
+          else this.marcarFoto(false, (r && r.error) || 'No se pudo guardar. Intenta de nuevo.');
+        } catch (e) {
+          this.marcarFoto(false, 'No se pudo enviar la foto. Revisa la conexión e intenta de nuevo.');
+        } finally {
+          this.subiendo = false;
+          if (btn) btn.disabled = false;
+        }
+      },
+
+      async elegir(id, nombre) {
+        if (this.eligiendo || this.miId) return;
+        if (!window.confirm('¿Elegir "' + nombre + '"?\nUna vez elegido NO podrás cambiarlo.')) return;
+        this.eligiendo = true;
+        const text = document.getElementById('select-text');
+        if (text) text.textContent = 'Reservando…';
+        try {
+          const r = await Net.api({ accion: 'elegir', id: id, token: Net.token });
+          if (r && r.ok) {
+            Net.eligioEn = Date.now();
+            App.equipo = { id: String(id), nombre: nombre };
+            this.fijar(nombre);
+          } else {
+            window.alert((r && r.error) || 'No se pudo reservar el grupo');
+            if (text) text.textContent = 'Elige un equipo...';
+          }
+        } catch (e) {
+          window.alert('Sin conexión con el servidor. Intenta de nuevo.');
+          if (text) text.textContent = 'Elige un equipo...';
+        } finally {
+          this.eligiendo = false;
+          this.firma = '';
+          Net.tick();
+        }
+      },
+
+      cuentaAtras(objetivo) {
+        this.detenerCuenta();
+        const btn = document.getElementById('btn-iniciar');
+        const pintar = () => {
+          const r = Math.max(0, Math.ceil((objetivo - Date.now()) / 1000));
+          if (btn) btn.textContent = '¡COMIENZA EN ' + r + '!';
+        };
+        pintar();
+        this._cd = setInterval(pintar, 200);
+      },
+
+      detenerCuenta() { clearInterval(this._cd); this._cd = null; }
+    };
+
+    /* ===[ INICIO ZONA BLOQUE 1 JS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       MÓDULO 1: MENTE DEPORTIVA (juego de la compañera, adaptado a la plantilla)
+       10 preguntas, 20 segundos por pregunta, cada acierto vale 10 puntos.
+       ========================================================================== */
+    const ModuloBloque1 = {
+      TITULO: 'MENTE DEPORTIVA',
+      TIEMPO_POR_PREGUNTA: 20,
+      PUNTOS_POR_ACIERTO: 10,
+      LETRAS: ['A', 'B', 'C', 'D'],
+      /* ✏️ [pregunta, [opciones A-D], posición correcta (0 = A, 1 = B, 2 = C, 3 = D)] */
+      PREGUNTAS: [
+        ['¿Cuál es el deporte conocido como el deporte blanco?', ['Golf', 'Tenis', 'Natación', 'Atletismo'], 1],
+        ['¿Qué país ha ganado más Copas Mundiales masculinas de fútbol de la FIFA?', ['Alemania', 'Italia', 'Argentina', 'Brasil'], 3],
+        ['¿Qué atleta jamaicano es reconocido por sus récords mundiales en pruebas de velocidad?', ['Carl Lewis', 'Usain Bolt', 'Mo Farah', 'Michael Johnson'], 1],
+        ['¿En qué deporte se utiliza una raqueta y una pelota pequeña sobre una mesa?', ['Squash', 'Tenis de mesa', 'Bádminton', 'Pádel'], 1],
+        ['¿Cuántos puntos vale un lanzamiento desde fuera de la línea de triple en baloncesto?', ['1', '2', '3', '4'], 2],
+        ['¿Qué modalidad de billar se juega con tres bolas sobre una mesa sin troneras?', ['Bola 8', 'Bola 9', 'Carambola', 'Snooker'], 2],
+        ['¿Cómo se llama el jugador especializado en defensa que utiliza una camiseta de diferente color?', ['Armador', 'Central', 'Líbero', 'Opuesto'], 2],
+        ['¿Cuántas casillas tiene un tablero de ajedrez?', ['48', '56', '64', '72'], 2],
+        ['¿Cómo se llama el elemento metálico donde se ubican las mechas que deben impactarse con el tejo?', ['Cancha', 'Bocín', 'Tablero', 'Trampolín'], 1],
+        ['¿Qué significa hacer un split en bolos?', ['Derribar todos los pines de un lanzamiento', 'Dejar pines separados después del primer lanzamiento, con el pin principal derribado', 'Lanzar la bola fuera de la pista', 'Derribar únicamente los pines centrales'], 1]
+      ],
+
+      preparar() {
+        App.setTitulo(this.TITULO);
+        App.mostrarTopBar(true);
+        App.setInstrucciones('<strong>INSTRUCCIONES:</strong> Lee la pregunta y selecciona la respuesta correcta. Tienes ' + this.TIEMPO_POR_PREGUNTA + ' segundos por pregunta. Cada acierto vale ' + this.PUNTOS_POR_ACIERTO + ' puntos.');
+        this.cerrado = false;
+        this.activo = false;
+        this.indice = 0;
+        this.respuestas = new Array(this.PREGUNTAS.length).fill(null);   // índice elegido, -1 = tiempo agotado
+        this.segundos = 0;
+        this.pintar();
+        const t = document.getElementById('app-timer-text');
+        if (t) t.textContent = App.formatearTiempo(this.TIEMPO_POR_PREGUNTA);
+      },
+
+      arrancar() {
+        this.activo = true;
+        this.iniciarPregunta();
+      },
+
+      aciertos() { return this.PREGUNTAS.filter((p, i) => this.respuestas[i] === p[2]).length; },
+
+      pintar() {
+        const [pregunta, opciones] = this.PREGUNTAS[this.indice];
+        const total = this.PREGUNTAS.length;
+        document.getElementById('app-dynamic-area').innerHTML = `
+          <div class="m1-wrap">
+            <div class="m1-top">
+              <span class="m1-paso">Pregunta ${this.indice + 1} de ${total}</span>
+              <span class="m1-pts" id="m1-pts">${this.aciertos() * this.PUNTOS_POR_ACIERTO} pts</span>
+            </div>
+            <div class="m1-barra"><i style="width:${(this.indice + 1) / total * 100}%"></i></div>
+            <h3 class="m1-pregunta">${escHtml(pregunta)}</h3>
+            <div class="m1-opciones">
+              ${opciones.map((op, i) => `<button class="m1-opt" data-i="${i}"><b>${this.LETRAS[i]}</b><span>${escHtml(op)}</span></button>`).join('')}
+            </div>
+            <p class="m1-feedback" id="m1-feedback" aria-live="polite"></p>
+            <button class="btn-siguiente m1-sig" id="m1-sig" hidden>SIGUIENTE</button>
+          </div>`;
+        document.querySelectorAll('.m1-opt').forEach(b => b.onclick = () => this.responder(Number(b.dataset.i)));
+        document.getElementById('m1-sig').onclick = () => this.siguiente();
+        this.contestada = false;
+      },
+
+      iniciarPregunta() {
+        App.iniciarCronometro(this.TIEMPO_POR_PREGUNTA, () => this.responder(-1));
+      },
+
+      responder(opcion) {
+        if (!this.activo || this.cerrado || this.contestada) return;
+        this.contestada = true;
+        this.segundos += Math.max(0, this.TIEMPO_POR_PREGUNTA - (App.tiempoRestante || 0));
+        App.detenerCronometro();
+        this.respuestas[this.indice] = opcion;
+        const correcta = this.PREGUNTAS[this.indice][2];
+        const botones = [...document.querySelectorAll('.m1-opt')];
+        botones.forEach(b => b.disabled = true);
+        botones[correcta].classList.add('correct');
+        const fb = document.getElementById('m1-feedback');
+        if (opcion === correcta) fb.textContent = '¡Respuesta correcta! +' + this.PUNTOS_POR_ACIERTO + ' puntos';
+        else if (opcion < 0) fb.textContent = 'Tiempo agotado. La respuesta correcta está en verde.';
+        else { botones[opcion].classList.add('wrong'); fb.textContent = 'Respuesta incorrecta. Revisa la opción en verde.'; }
+        document.getElementById('m1-pts').textContent = this.aciertos() * this.PUNTOS_POR_ACIERTO + ' pts';
+        const sig = document.getElementById('m1-sig');
+        sig.textContent = this.indice === this.PREGUNTAS.length - 1 ? 'VER RESULTADOS' : 'SIGUIENTE';
+        sig.hidden = false;
+        sig.scrollIntoView({ block: 'nearest' });     // pantallas muy pequeñas: que el botón siempre quede a la vista
+      },
+
+      siguiente() {
+        if (this.cerrado || !this.contestada) return;
+        this.indice++;
+        if (this.indice < this.PREGUNTAS.length) { this.pintar(); this.iniciarPregunta(); }
+        else this.finalizar(true);
+      },
+
+      finalizar(completado) {
+        if (this.cerrado) return;
+        if (this.activo && !this.contestada) {     // botón "finalizar reto" en pruebas
+          this.segundos += Math.max(0, this.TIEMPO_POR_PREGUNTA - (App.tiempoRestante || 0));
+        }
+        this.cerrado = true;
+        this.activo = false;
+        App.detenerCronometro();
+        const aciertos = this.aciertos();
+        const respondidas = this.respuestas.filter(r => r !== null && r >= 0).length;
+        const detalle = this.PREGUNTAS.map(([q, ops, c], i) => {
+          const r = this.respuestas[i];
+          return {
+            q,
+            tu: r === null ? 'Sin responder' : r < 0 ? 'Tiempo agotado' : `Tu respuesta: ${this.LETRAS[r]}. ${ops[r]}`,
+            ok: r === c,
+            correcta: `${this.LETRAS[c]}. ${ops[c]}`
+          };
+        });
+        App.abrirModalResultados({
+          completado,
+          puntos: aciertos * this.PUNTOS_POR_ACIERTO,
+          correctas: aciertos,
+          incorrectas: respondidas - aciertos,
+          segundosUsados: Math.max(1, Math.round(this.segundos)),
+          detalle,
+          onAvanzar: () => App.avanzarSiguienteBloque()
+        });
+      }
+    };
+    /* ===[ FIN ZONA BLOQUE 1 JS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 2 JS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       MÓDULO 2: ADIVINA LA BARRA
+       Cada barra suena 8 segundos al tocar ▶. Al terminar se habilitan las opciones A-D.
+       5 barras; cada acierto vale 20 puntos.
+       ========================================================================== */
+    const ModuloBloque2 = {
+      TITULO: 'ADIVINA LA BARRA',
+      TIEMPO_TOTAL: 180,        // segundos para todo el bloque (las 5 barras)
+      DURACION: 8,              // segundos que suena cada barra
+      /* ✏️ Cambia aquí el contenido.
+         audio:    ruta del archivo (guárdalo en la carpeta "recursos" del juego).
+         desde:    segundo del archivo donde empieza a sonar (0 = desde el principio).
+         correcta: posición de la respuesta correcta (0 = A, 1 = B, 2 = C, 3 = D). */
+      AUDIOS: [
+        { audio: 'recursos/barras/barra1.mp3', desde: 0.9,   // empieza en 0.9 s: el audio trae un silencio al inicio cancion: 'Yo me enamoré de Millonarios', pregunta: '¿De qué equipo es esta barra?',
+          opciones: ['Santa Fe', 'Millonarios', 'Junior de Barranquilla', 'Deportivo Cali'], correcta: 1 },
+        { audio: 'recursos/barras/barra2.mp3', desde: 0, cancion: 'Venir a verte es amarte', pregunta: '¿De qué equipo es esta barra?',
+          opciones: ['Atlético Nacional', 'Independiente Medellín', 'América de Cali', 'Millonarios'], correcta: 0 },
+        { audio: 'recursos/barras/barra3.mp3', desde: 0, cancion: 'Himno de Fe y Alegría', pregunta: '¿De qué equipo es esta barra?',
+          opciones: ['Deportivo Cali', 'Junior de Barranquilla', 'América de Cali', 'Once Caldas'], correcta: 2 },
+        { audio: 'recursos/barras/barra4.mp3', desde: 0, cancion: 'Cómo me voy a olvidar', pregunta: '¿De qué equipo es esta barra?',
+          opciones: ['Millonarios', 'Atlético Nacional', 'Junior de Barranquilla', 'Santa Fe'], correcta: 3 },
+        { audio: 'recursos/barras/barra5.mp3', desde: 0, cancion: 'Cumbión del Junior', pregunta: '¿De qué equipo es esta barra?',
+          opciones: ['Junior de Barranquilla', 'Unión Magdalena', 'Atlético Bucaramanga', 'América de Cali'], correcta: 0 }
+      ],
+      LETRAS: ['A', 'B', 'C', 'D'],
+
+      preparar() {
+        App.setTitulo(this.TITULO);
+        App.mostrarTopBar(true);
+        App.setInstrucciones('Toca <strong>▶</strong> para escuchar la barra (' + this.DURACION + ' s). Al terminar elige el equipo correcto. <strong>Sube el volumen.</strong>');
+        this.cerrado = false;
+        this.activo = false;
+        this.indice = 0;
+        this.respuestas = new Array(this.AUDIOS.length).fill(null);
+        this.pintar();
+      },
+
+      arrancar() {
+        this.activo = true;
+        App.iniciarCronometro(this.TIEMPO_TOTAL, (completado) => this.finalizar(completado));
+      },
+
+      pintar() {
+        this.detenerAudio();
+        const q = this.AUDIOS[this.indice];
+        const total = this.AUDIOS.length;
+        const C = 2 * Math.PI * 46;
+        this._C = C;
+        const area = document.getElementById('app-dynamic-area');
+        area.innerHTML = `
+          <div class="m2-wrap">
+            <div class="m2-top">
+              <span class="m2-paso">Barra ${this.indice + 1} de ${total}</span>
+              <span class="m2-puntos">${this.AUDIOS.map((_, i) => {
+                const r = this.respuestas[i];
+                const cls = i === this.indice ? 'actual' : r == null ? '' : (r === this.AUDIOS[i].correcta ? 'ok' : 'mal');
+                return `<span class="${cls}"></span>`;
+              }).join('')}</span>
+            </div>
+            <div class="m2-player" id="m2-player">
+              <button class="m2-play" id="m2-play" aria-label="Reproducir audio">
+                <svg class="anillo" viewBox="0 0 100 100"><circle class="fondo" cx="50" cy="50" r="46"></circle>
+                  <circle class="avance" id="m2-avance" cx="50" cy="50" r="46" stroke-dasharray="${C}" stroke-dashoffset="${C}"></circle></svg>
+                <span class="ico" id="m2-ico">▶</span>
+              </button>
+              <div class="m2-info">
+                <div class="m2-seg" id="m2-seg">00:${String(this.DURACION).padStart(2, '0')}</div>
+                <div class="m2-eq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <p class="m2-msg" id="m2-msg">Toca para escuchar. Solo suena una vez.</p>
+              </div>
+              <audio id="m2-audio" preload="auto" src="${escHtml(q.audio)}"></audio>
+            </div>
+            <h3 class="m2-pregunta">${escHtml(q.pregunta)}</h3>
+            <div class="m2-opciones bloq" id="m2-opciones">
+              ${q.opciones.map((op, i) => `<button class="m2-opt" data-i="${i}"><b>${this.LETRAS[i]}</b><span>${escHtml(op)}</span></button>`).join('')}
+            </div>
+          </div>`;
+
+        document.getElementById('m2-play').onclick = () => this.reproducir();
+        area.querySelectorAll('.m2-opt').forEach(btn => btn.onclick = () => this.responder(Number(btn.dataset.i), btn));
+        const au = document.getElementById('m2-audio');
+        au.onerror = () => { this.sinArchivo = true; };
+        this.sinArchivo = false;
+        this.estado = 'espera';                 // espera | sonando | listo
+      },
+
+      reproducir() {
+        if (!this.activo || this.cerrado || this.estado !== 'espera') return;
+        this.estado = 'sonando';
+        const q = this.AUDIOS[this.indice];
+        const au = document.getElementById('m2-audio');
+        document.getElementById('m2-play').classList.add('sonando');
+        document.getElementById('m2-player').classList.add('sonando');
+        document.getElementById('m2-ico').textContent = '♪';
+        document.getElementById('m2-msg').textContent = 'Escuchando…';
+
+        // Respaldo: si el archivo no existe o el celular bloquea el sonido, el conteo avanza igual
+        let simulado = 0, prev = Date.now();
+        const respaldo = (motivo) => {
+          if (this._simular) return;
+          this._simular = true;
+          const m = document.getElementById('m2-msg');
+          if (m) { m.textContent = motivo; m.classList.add('aviso'); }
+        };
+        this._simular = false;
+        if (this.sinArchivo) respaldo('⚠ No se encontró el audio: ' + q.audio);
+        else {
+          try { au.currentTime = q.desde || 0; } catch (e) {}
+          const pr = au.play();
+          if (pr && pr.catch) pr.catch(() => respaldo(this.sinArchivo ? '⚠ No se encontró el audio: ' + q.audio : '⚠ El celular no dejó reproducir el sonido.'));
+        }
+        au.onerror = () => { this.sinArchivo = true; respaldo('⚠ No se encontró el audio: ' + q.audio); };
+
+        this._tick = setInterval(() => {
+          const ahora = Date.now(), d = (ahora - prev) / 1000; prev = ahora;
+          let t;
+          if (this._simular) { if (!App.pausado) simulado += d; t = simulado; }
+          else t = Math.max(0, au.currentTime - (q.desde || 0));
+          if (au.ended && !this._simular) t = this.DURACION;
+          this.mostrarAvance(Math.min(t, this.DURACION));
+          if (t >= this.DURACION) this.terminarEscucha();
+        }, 100);
+      },
+
+      mostrarAvance(t) {
+        const av = document.getElementById('m2-avance');
+        if (av) av.setAttribute('stroke-dashoffset', this._C * (1 - t / this.DURACION));
+        const s = document.getElementById('m2-seg');
+        if (s) s.textContent = '00:' + String(Math.ceil(this.DURACION - t)).padStart(2, '0');
+      },
+
+      terminarEscucha() {
+        if (this.estado !== 'sonando') return;
+        this.estado = 'listo';
+        this.detenerAudio();
+        const play = document.getElementById('m2-play');
+        play.classList.remove('sonando'); play.classList.add('listo'); play.disabled = true;
+        document.getElementById('m2-player').classList.remove('sonando');
+        document.getElementById('m2-ico').textContent = '✓';
+        const m = document.getElementById('m2-msg');
+        if (!this._simular) m.textContent = '¡Listo! Elige tu respuesta.';
+        else m.textContent += ' Elige tu respuesta.';
+        document.getElementById('m2-opciones').classList.remove('bloq');
+      },
+
+      detenerAudio() {
+        clearInterval(this._tick); this._tick = null;
+        const au = document.getElementById('m2-audio');
+        if (au) { try { au.pause(); } catch (e) {} }
+      },
+
+      responder(sel, btn) {
+        if (this.cerrado || this.estado !== 'listo' || this.respuestas[this.indice] != null) return;
+        const q = this.AUDIOS[this.indice];
+        this.respuestas[this.indice] = sel;
+        document.querySelectorAll('.m2-opt').forEach(b => b.disabled = true);
+        if (sel === q.correcta) btn.classList.add('correct');
+        else {
+          btn.classList.add('wrong');
+          document.querySelector(`.m2-opt[data-i="${q.correcta}"]`).classList.add('correct');
+        }
+        setTimeout(() => {
+          if (this.cerrado) return;
+          this.indice++;
+          if (this.indice < this.AUDIOS.length) this.pintar();
+          else this.finalizar(true);
+        }, 1300);
+      },
+
+      finalizar(completado) {
+        if (this.cerrado) return;
+        this.cerrado = true;
+        this.activo = false;
+        this.detenerAudio();
+        const total = this.AUDIOS.length;
+        const aciertos = this.AUDIOS.filter((q, i) => this.respuestas[i] === q.correcta).length;
+        const respondidas = this.respuestas.filter(r => r != null).length;
+        const puntos = Math.round((aciertos / total) * 100);
+        const usados = Math.max(1, this.TIEMPO_TOTAL - (App.tiempoRestante || 0));
+        const detalle = this.AUDIOS.map((q, i) => {
+          const r = this.respuestas[i];
+          return {
+            q: `Barra ${i + 1}: «${q.cancion}»`,
+            tu: r == null ? 'Sin responder' : `Tu respuesta: ${this.LETRAS[r]}. ${q.opciones[r]}`,
+            ok: r != null && r === q.correcta,
+            correcta: `${this.LETRAS[q.correcta]}. ${q.opciones[q.correcta]}`
+          };
+        });
+        App.abrirModalResultados({
+          completado,
+          puntos,
+          correctas: aciertos,
+          incorrectas: respondidas - aciertos,
+          segundosUsados: usados,
+          detalle,
+          onAvanzar: () => App.avanzarSiguienteBloque()
+        });
+      }
+    };
+    /* ===[ FIN ZONA BLOQUE 2 JS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 3 JS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       MÓDULO 3: ADIVINA EL PERSONAJE
+       Aparece la imagen del personaje (o emojis como pista) y 4 opciones A-D.
+       30 segundos por personaje; si se acaba el tiempo pasa al siguiente.
+       ========================================================================== */
+    const ModuloBloque3 = {
+      TITULO: 'ADIVINA EL PERSONAJE',
+      TIEMPO_POR_PERSONAJE: 30,
+      /* ✏️ Cambia aquí el contenido.
+         foto:     ruta de la imagen del personaje (carpeta imagen/personaje).
+         pista:    (opcional) emojis como pista, se usan si no hay foto.
+         correcta: posición de la respuesta correcta (0 = A, 1 = B, 2 = C, 3 = D). */
+      PERSONAJES: [
+        { foto: 'imagen/personaje/1.jpeg', opciones: ['Yuri Alvear', 'María Isabel Urrutia', 'Diana García', 'Mariana Pajón'],   correcta: 3 },  // Ciclismo BMX
+        { foto: 'imagen/personaje/2.jpeg', opciones: ['Yulimar Rojas', 'Caterine Ibargüen', 'Flor Denis Ruiz', 'Muriel Coneo'],    correcta: 1 },  // Atletismo, salto triple
+        { foto: 'imagen/personaje/3.jpeg', opciones: ['Egan Bernal', 'Rigoberto Urán', 'Nairo Quintana', 'Fernando Gaviria'],     correcta: 2 },  // Ciclismo
+        { foto: 'imagen/personaje/4.jpeg', opciones: ['James Rodríguez', 'Radamel Falcao García', 'Juan Guillermo Cuadrado', 'Carlos Valderrama'], correcta: 1 },  // Fútbol
+        { foto: 'imagen/personaje/5.jpeg', opciones: ['Luis Díaz', 'Jhon Córdoba', 'Richard Ríos', 'Jhon Arias'],                correcta: 0 },  // Fútbol
+        { foto: 'imagen/personaje/6.jpeg', opciones: ['Mayra Ramírez', 'Leicy Santos', 'Linda Caicedo', 'Catalina Usme'],         correcta: 2 },  // Fútbol femenino
+        { foto: 'imagen/personaje/7.jpeg', opciones: ['LeBron James', 'Kobe Bryant', 'Scottie Pippen', 'Michael Jordan'],         correcta: 3 },  // Baloncesto
+        { foto: 'imagen/personaje/8.jpeg', opciones: ['Rafael Nadal', 'Roger Federer', 'Novak Djokovic', 'Carlos Alcaraz'],       correcta: 0 }   // Tenis de campo
+      ],
+      LETRAS: ['A', 'B', 'C', 'D'],
+
+      preparar() {
+        App.setTitulo(this.TITULO);
+        App.mostrarTopBar(true);
+        App.setInstrucciones('Mira la imagen y elige quién es. Tienes <strong>' + this.TIEMPO_POR_PERSONAJE + ' segundos</strong> por personaje.');
+        this.cerrado = false;
+        this.activo = false;
+        this.indice = 0;
+        this.respuestas = new Array(this.PERSONAJES.length).fill(null);
+        this.segundos = 0;
+        this.PERSONAJES.forEach(p => { if (p.foto) { const im = new Image(); im.src = p.foto; } });   // precarga
+        this.pintar();
+        // muestra el reloj lleno detrás de la cortina
+        const t = document.getElementById('app-timer-text');
+        if (t) t.textContent = App.formatearTiempo(this.TIEMPO_POR_PERSONAJE);
+      },
+
+      arrancar() {
+        this.activo = true;
+        this.iniciarRonda();
+      },
+
+      pintar() {
+        const p = this.PERSONAJES[this.indice];
+        const area = document.getElementById('app-dynamic-area');
+        const pista = p.foto
+          ? `<img class="m3-foto" src="${escHtml(p.foto)}" alt="Pista del personaje">`
+          : `<div class="m3-emojis">${escHtml(p.pista)}</div>`;
+        area.innerHTML = `
+          <div class="m3-wrap">
+            <div class="m3-top">
+              <span class="m3-paso">Personaje ${this.indice + 1} de ${this.PERSONAJES.length}</span>
+              <span class="m3-puntos">${this.PERSONAJES.map((_, i) => {
+                const r = this.respuestas[i];
+                const cls = i === this.indice ? 'actual' : r == null ? (i < this.indice ? 'mal' : '') : (r === this.PERSONAJES[i].correcta ? 'ok' : 'mal');
+                return `<span class="${cls}"></span>`;
+              }).join('')}</span>
+            </div>
+            <div class="m3-pista${p.foto ? ' con-foto' : ''}">
+              <span class="m3-quien">¿Quién es?</span>
+              ${pista}
+              <span class="m3-agotado" id="m3-agotado"></span>
+              <div class="m3-barra"><i id="m3-barra"></i></div>
+            </div>
+            <div class="m3-opciones">
+              ${p.opciones.map((op, i) => `<button class="m3-opt" data-i="${i}"><b>${this.LETRAS[i]}</b><span>${escHtml(op)}</span></button>`).join('')}
+            </div>
+          </div>`;
+        area.querySelectorAll('.m3-opt').forEach(btn => btn.onclick = () => this.responder(Number(btn.dataset.i), btn));
+        this.contestada = false;
+        // Ajusta el tamaño de los emojis para que todo quede visible (y otra vez si cambia la pantalla)
+        const tarjeta = area.querySelector('.m3-pista');
+        if (this._ro) this._ro.disconnect();
+        if (window.ResizeObserver) { this._ro = new ResizeObserver(() => this.ajustar()); this._ro.observe(tarjeta); }
+        else window.onresize = () => this.ajustar();
+        this.ajustar();
+      },
+
+      ajustar() {
+        const tarjeta = document.querySelector('.m3-pista');
+        const em = document.querySelector('.m3-emojis');
+        if (!tarjeta || !em) return;
+        let t = 64;                                    // tamaño máximo en px
+        tarjeta.classList.remove('mini');
+        em.style.fontSize = t + 'px';
+        while (t > 14 && (em.scrollWidth > em.clientWidth || tarjeta.scrollHeight > tarjeta.clientHeight)) {
+          t -= 2;
+          em.style.fontSize = t + 'px';
+          if (t <= 28 && !tarjeta.classList.contains('mini') && tarjeta.scrollHeight > tarjeta.clientHeight) tarjeta.classList.add('mini');
+        }
+      },
+
+      iniciarRonda() {
+        const T = this.TIEMPO_POR_PERSONAJE;
+        App.iniciarCronometro(T, () => this.agotado());
+        // barra de tiempo dentro de la tarjeta
+        clearInterval(this._barra);
+        const barra = () => {
+          const el = document.getElementById('m3-barra');
+          if (!el) return;
+          const r = Math.max(0, App.tiempoRestante) / T;
+          el.style.transform = `scaleX(${r})`;
+          el.classList.toggle('urge', App.tiempoRestante <= 10);
+        };
+        barra();
+        this._barra = setInterval(barra, 250);
+      },
+
+      terminarRonda() {
+        this.segundos += Math.max(0, this.TIEMPO_POR_PERSONAJE - (App.tiempoRestante || 0));
+        App.detenerCronometro();
+        clearInterval(this._barra);
+        document.querySelectorAll('.m3-opt').forEach(b => b.disabled = true);
+      },
+
+      responder(sel, btn) {
+        if (!this.activo || this.cerrado || this.contestada) return;
+        this.contestada = true;
+        const p = this.PERSONAJES[this.indice];
+        this.respuestas[this.indice] = sel;
+        this.terminarRonda();
+        if (sel === p.correcta) btn.classList.add('correct');
+        else {
+          btn.classList.add('wrong');
+          document.querySelector(`.m3-opt[data-i="${p.correcta}"]`).classList.add('correct');
+        }
+        this.siguiente();
+      },
+
+      agotado() {
+        if (!this.activo || this.cerrado || this.contestada) return;
+        this.contestada = true;
+        this.terminarRonda();
+        const p = this.PERSONAJES[this.indice];
+        const a = document.getElementById('m3-agotado');
+        if (a) a.textContent = '⏰ ¡Se acabó el tiempo!';
+        this.ajustar();
+        document.querySelector(`.m3-opt[data-i="${p.correcta}"]`).classList.add('correct');
+        this.siguiente();
+      },
+
+      siguiente() {
+        setTimeout(() => {
+          if (this.cerrado) return;
+          this.indice++;
+          if (this.indice < this.PERSONAJES.length) { this.pintar(); this.iniciarRonda(); }
+          else this.finalizar(true);
+        }, 1400);
+      },
+
+      finalizar(completado) {
+        if (this.cerrado) return;
+        if (!this.contestada && this.activo) this.terminarRonda();   // botón "finalizar reto" en pruebas
+        this.cerrado = true;
+        this.activo = false;
+        clearInterval(this._barra);
+        if (this._ro) { this._ro.disconnect(); this._ro = null; }
+        const total = this.PERSONAJES.length;
+        const aciertos = this.PERSONAJES.filter((p, i) => this.respuestas[i] === p.correcta).length;
+        const puntos = Math.round((aciertos / total) * 100);
+        const detalle = this.PERSONAJES.map((p, i) => {
+          const r = this.respuestas[i];
+          return {
+            q: `Personaje ${i + 1}`,
+            tu: r == null ? 'Sin responder (tiempo agotado)' : `Tu respuesta: ${this.LETRAS[r]}. ${p.opciones[r]}`,
+            ok: r != null && r === p.correcta,
+            correcta: `${this.LETRAS[p.correcta]}. ${p.opciones[p.correcta]}`
+          };
+        });
+        App.abrirModalResultados({
+          completado,
+          puntos,
+          correctas: aciertos,
+          incorrectas: total - aciertos,
+          segundosUsados: Math.max(1, Math.round(this.segundos)),
+          detalle,
+          onAvanzar: () => App.avanzarSiguienteBloque()
+        });
+      }
+    };
+    /* ===[ FIN ZONA BLOQUE 3 JS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 4 JS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       MÓDULO 4: SOPA DE LETRAS (juego de la compañera, adaptado a la plantilla)
+       15 palabras en 3 minutos. Se desliza el dedo o el ratón en línea recta,
+       en cualquier dirección.
+       ========================================================================== */
+    const ModuloBloque4 = {
+      TITULO: 'SOPA DE LETRAS',
+      TIEMPO: 180,
+      TAMANO: 14,
+      PISTA: 'DEPORTES',
+      /* ✏️ Palabras a encontrar */
+      PALABRAS: ['FÚTBOL', 'ATLETISMO', 'NATACIÓN', 'CICLISMO', 'TENIS', 'BALONCESTO', 'VOLEIBOL', 'AJEDREZ', 'BOLOS', 'BILLAR', 'TEJO', 'GIMNASIA', 'RESISTENCIA', 'COORDINACIÓN', 'COMPETENCIA'],
+      DIRECCIONES: [[0, 1], [1, 0], [1, 1], [1, -1], [0, -1], [-1, 0], [-1, -1], [-1, 1]],
+
+      preparar() {
+        App.setTitulo(this.TITULO);
+        App.mostrarTopBar(true);
+        App.setInstrucciones('<strong>INSTRUCCIONES:</strong> Encuentra las ' + this.PALABRAS.length + ' palabras. Desliza el dedo o el ratón en línea recta, en cualquier dirección.');
+        this.cerrado = false;
+        this.activo = false;
+        this.normal = this.PALABRAS.map(p => p.normalize('NFD').replace(/[̀-ͯ]/g, ''));
+        this.encontradas = new Set();
+        this.fallos = 0;
+        this.seleccion = [];
+        this.inicioSel = null;
+        this.pointer = null;
+        this.generarTablero();
+        this.pintar();
+      },
+
+      arrancar() {
+        this.activo = true;
+        App.iniciarCronometro(this.TIEMPO, (completado) => this.finalizar(completado));
+      },
+
+      generarTablero() {
+        const N = this.TAMANO, palabras = this.normal;
+        const orden = [...palabras].sort((a, b) => b.length - a.length);
+        let tablero, ubic;
+        for (let intento = 0; intento < 80; intento++) {
+          tablero = Array.from({ length: N }, () => Array(N).fill(''));
+          ubic = {};
+          for (const palabra of orden) {
+            const cand = [];
+            for (let f = 0; f < N; f++) for (let c = 0; c < N; c++) for (const [df, dc] of this.DIRECCIONES) {
+              const coords = [...palabra].map((_, i) => [f + i * df, c + i * dc]);
+              if (coords.every(([r, k], i) => r >= 0 && r < N && k >= 0 && k < N && (!tablero[r][k] || tablero[r][k] === palabra[i]))) cand.push(coords);
+            }
+            if (!cand.length) break;
+            const coords = cand[Math.floor(Math.random() * cand.length)];
+            coords.forEach(([r, c], i) => tablero[r][c] = palabra[i]);
+            ubic[palabra] = coords;
+          }
+          if (Object.keys(ubic).length === palabras.length) break;
+        }
+        if (Object.keys(ubic).length !== palabras.length) {          // respaldo: una palabra por fila
+          const M = Math.max(N, palabras.length);
+          tablero = Array.from({ length: M }, () => Array(M).fill(''));
+          ubic = {};
+          palabras.forEach((p, r) => { const ini = Math.floor(Math.random() * (M - p.length + 1)); ubic[p] = [...p].map((l, i) => { tablero[r][ini + i] = l; return [r, ini + i]; }); });
+        }
+        const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        tablero.forEach(fila => fila.forEach((l, c) => { if (!l) fila[c] = abc[Math.floor(Math.random() * 26)]; }));
+        this.tablero = tablero;
+        this.ubicaciones = ubic;
+      },
+
+      pintar() {
+        const area = document.getElementById('app-dynamic-area');
+        area.innerHTML = `
+          <div class="m4-wrap">
+            <div class="m4-progreso">
+              <div class="m4-progreso-txt"><span>PISTA: ${escHtml(this.PISTA)}</span><span>FALTAN: <b id="m4-faltan">${this.PALABRAS.length}</b></span></div>
+              <div class="m4-track"><div class="m4-fill" id="m4-fill"></div></div>
+            </div>
+            <div class="m4-zona" id="m4-zona"><div class="m4-grid" id="m4-grid" aria-label="Tablero de sopa de letras"></div></div>
+            <p class="m4-feedback" id="m4-feedback" aria-live="polite"></p>
+          </div>`;
+        const grid = document.getElementById('m4-grid');
+        const n = this.tablero.length;
+        grid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+        grid.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+        this.celdas = [];
+        this.tablero.forEach((fila, r) => fila.forEach((letra, c) => {
+          const el = document.createElement('div');
+          el.className = 'm4-cell'; el.textContent = letra; el.dataset.f = r; el.dataset.c = c;
+          this.celdas.push(el); grid.append(el);
+        }));
+        grid.addEventListener('pointerdown', e => this.pDown(e));
+        grid.addEventListener('pointermove', e => this.pMove(e));
+        grid.addEventListener('pointerup', e => this.pUp(e));
+        grid.addEventListener('pointercancel', e => this.pUp(e));
+
+        // El tablero siempre cuadrado y del tamaño que quepa en la pantalla
+        const zona = document.getElementById('m4-zona');
+        const ajustar = () => {
+          const lado = Math.floor(Math.min(zona.clientWidth, zona.clientHeight, 420));
+          if (lado <= 0) return;
+          grid.style.width = grid.style.height = lado + 'px';
+          grid.style.fontSize = Math.max(6, Math.min(16, (lado - 10) / n * 0.6)) + 'px';   // la letra siempre cabe en su celda
+        };
+        if (this._ro) this._ro.disconnect();
+        if (window.ResizeObserver) { this._ro = new ResizeObserver(ajustar); this._ro.observe(zona); }
+        ajustar();
+      },
+
+      celda(r, c) { return this.celdas[r * this.tablero.length + c]; },
+      limpiar() { this.seleccion.forEach(c => c.classList.remove('selected')); this.seleccion = []; },
+      seleccionar(fin) {
+        this.limpiar();
+        const f = Number(this.inicioSel.dataset.f), c = Number(this.inicioSel.dataset.c);
+        const df = Number(fin.dataset.f) - f, dc = Number(fin.dataset.c) - c;
+        if (df && dc && Math.abs(df) !== Math.abs(dc)) return;
+        const largo = Math.max(Math.abs(df), Math.abs(dc));
+        this.seleccion = Array.from({ length: largo + 1 }, (_, i) => this.celda(f + Math.sign(df) * i, c + Math.sign(dc) * i));
+        this.seleccion.forEach(x => x.classList.add('selected'));
+      },
+      pDown(e) {
+        const cell = e.target.closest('.m4-cell');
+        if (!cell || !this.activo || this.cerrado || App.pausado || this.pointer !== null || e.button > 0) return;
+        e.preventDefault();
+        this.pointer = e.pointerId; this.inicioSel = cell;
+        const grid = document.getElementById('m4-grid');
+        try { grid.setPointerCapture(this.pointer); } catch (err) {}
+        this.seleccionar(cell);
+      },
+      pMove(e) {
+        if (e.pointerId !== this.pointer || !this.inicioSel || this.cerrado) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const cell = el && el.closest('.m4-cell');
+        if (cell) this.seleccionar(cell);
+      },
+      pUp(e) {
+        if (e.pointerId !== this.pointer) return;
+        const grid = document.getElementById('m4-grid');
+        try { if (grid.hasPointerCapture(this.pointer)) grid.releasePointerCapture(this.pointer); } catch (err) {}
+        this.pointer = null; this.inicioSel = null;
+        if (this.cerrado || e.type === 'pointercancel') { this.limpiar(); return; }
+        const texto = this.seleccion.map(x => x.textContent).join('');
+        const reverso = [...texto].reverse().join('');
+        const palabra = this.normal.includes(texto) ? texto : this.normal.includes(reverso) ? reverso : null;
+        const fb = document.getElementById('m4-feedback');
+        if (palabra && !this.encontradas.has(palabra)) {
+          this.encontradas.add(palabra);
+          this.seleccion.forEach(c => c.classList.add('found'));
+          fb.textContent = `¡${this.PALABRAS[this.normal.indexOf(palabra)]}!`;
+          document.getElementById('m4-faltan').textContent = this.normal.length - this.encontradas.size;
+          document.getElementById('m4-fill').style.width = `${this.encontradas.size / this.normal.length * 100}%`;
+        } else if (palabra) fb.textContent = 'Ya encontraste esa palabra.';
+        else if (this.seleccion.length > 1) { this.fallos++; fb.textContent = 'Intenta con otra palabra.'; }
+        this.limpiar();
+        if (this.encontradas.size === this.normal.length) this.finalizar(true);
+      },
+
+      finalizar(completado) {
+        if (this.cerrado) return;
+        this.cerrado = true;
+        this.activo = false;
+        App.detenerCronometro();
+        this.limpiar();
+        const total = this.normal.length, n = this.encontradas.size;
+        const puntos = Math.round(n * 100 / total);
+        const usados = Math.max(1, this.TIEMPO - (App.tiempoRestante || 0));
+        const detalle = this.PALABRAS.map((p, i) => {
+          const ok = this.encontradas.has(this.normal[i]);
+          return { q: p, tu: ok ? 'Encontrada' : 'No encontrada', ok, correcta: p };
+        });
+        const abrir = () => {
+          if (this._ro) { this._ro.disconnect(); this._ro = null; }
+          App.abrirModalResultados({
+            completado, puntos, correctas: n, incorrectas: this.fallos, segundosUsados: usados, detalle,
+            onAvanzar: () => App.avanzarSiguienteBloque()
+          });
+        };
+        if (n < total) {
+          // Muestra en rojo las palabras que faltaron y luego abre los resultados
+          Object.entries(this.ubicaciones).filter(([p]) => !this.encontradas.has(p))
+            .forEach(([, coords]) => coords.forEach(([r, c]) => { const el = this.celda(r, c); if (el && !el.classList.contains('found')) el.classList.add('missed'); }));
+          const fb = document.getElementById('m4-feedback');
+          if (fb) fb.textContent = 'En rojo aparecen las palabras pendientes.';
+          setTimeout(abrir, 3000);
+        } else abrir();
+      }
+    };
+    /* ===[ FIN ZONA BLOQUE 4 JS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 5 JS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       MÓDULO 5: AHORCADO (juego de la compañera, adaptado a la plantilla)
+       2 frases, 4 errores permitidos por frase, cada frase resuelta vale 50 puntos.
+       ========================================================================== */
+    const ModuloBloque5 = {
+      TITULO: 'AHORCADO',
+      TIEMPO: 300,            // segundos para las 2 frases (la plantilla necesita un límite)
+      MAX_ERRORES: 4,
+      /* ✏️ Frases a descubrir */
+      FRASES: ['Lo importante no es ganar, sino participar.', 'El deporte nos une.'],
+      ALFABETO: 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ',
+
+      preparar() {
+        App.setTitulo(this.TITULO);
+        App.mostrarTopBar(true);
+        App.setInstrucciones('<strong>INSTRUCCIONES:</strong> Descubre las dos frases. Tienes cuatro errores permitidos por frase. Cada frase resuelta vale ' + Math.round(100 / this.FRASES.length) + ' puntos.');
+        this.cerrado = false;
+        this.activo = false;
+        this.indice = 0;
+        this.resultados = [];        // true / false por frase
+        this.erroresTotales = 0;
+        this.pintarRonda();
+        if (!this._tecla) {          // teclado físico (PC)
+          this._tecla = (e) => {
+            if (!this.activo || this.cerrado || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+            const l = this.normalizar(e.key);
+            if (!/^[A-ZÑ]$/.test(l)) return;
+            const btn = [...document.querySelectorAll('.m5-tecla')].find(b => b.textContent === l);
+            if (btn && !btn.disabled) this.intentar(l, btn);
+          };
+          document.addEventListener('keydown', this._tecla);
+        }
+      },
+
+      arrancar() {
+        this.activo = true;
+        App.iniciarCronometro(this.TIEMPO, (completado) => this.finalizar(completado));
+      },
+
+      normalizar(t) { return String(t).toUpperCase().replace(/[ÁÉÍÓÚÜ]/g, l => ({ Á: 'A', É: 'E', Í: 'I', Ó: 'O', Ú: 'U', Ü: 'U' })[l]); },
+      esLetra(l) { return /[A-ZÁÉÍÓÚÜÑ]/.test(l.toUpperCase()); },
+
+      pintarRonda() {
+        this.errores = 0;
+        this.letras = new Set();
+        this.cajas = [];
+        this.rondaCerrada = false;
+        const area = document.getElementById('app-dynamic-area');
+        area.innerHTML = `
+          <div class="m5-wrap">
+            <div class="m5-top">
+              <span class="m5-ronda">Frase ${this.indice + 1} de ${this.FRASES.length}</span>
+              <span class="m5-intentos" id="m5-intentos">Intentos restantes: <b id="m5-quedan">${this.MAX_ERRORES}</b></span>
+            </div>
+            <svg class="m5-dibujo" viewBox="0 0 145 155" role="img" aria-label="Dibujo del ahorcado">
+              <path stroke-width="7" d="M12 145 H74 M43 145 V13 H99 V23" />
+              <g id="m5-p1" class="oculto"><circle cx="99" cy="39" r="13" /></g>
+              <g id="m5-p2" class="oculto"><path d="M99 52 V92" /></g>
+              <g id="m5-p3" class="oculto"><path d="M99 62 L78 82 M99 62 L120 82" /></g>
+              <g id="m5-p4" class="oculto"><path d="M99 92 L78 125 M99 92 L120 125" /></g>
+            </svg>
+            <div class="m5-frase" id="m5-frase"></div>
+            <div class="m5-teclado" id="m5-teclado"></div>
+            <p class="m5-feedback" id="m5-feedback" aria-live="polite"></p>
+            <button class="btn-siguiente m5-sig" id="m5-sig" hidden>SIGUIENTE</button>
+            <div class="m5-alerta" id="m5-alerta" hidden><span>AHORCADO</span></div>
+          </div>`;
+        const frase = document.getElementById('m5-frase');
+        this.FRASES[this.indice].toUpperCase().split(' ').forEach(pal => {
+          const g = document.createElement('div'); g.className = 'm5-palabra';
+          [...pal].forEach(l => {
+            const c = document.createElement('span');
+            if (this.esLetra(l)) { c.className = 'm5-letra'; this.cajas.push({ caja: c, letra: l }); }
+            else { c.className = 'm5-signo'; c.textContent = l; }
+            g.append(c);
+          });
+          frase.append(g);
+        });
+        const tec = document.getElementById('m5-teclado');
+        for (const l of this.ALFABETO) {
+          const b = document.createElement('button'); b.className = 'm5-tecla'; b.textContent = l;
+          b.onclick = () => this.intentar(l, b);
+          tec.append(b);
+        }
+        document.getElementById('m5-sig').onclick = () => this.siguiente();
+      },
+
+      intentar(letra, btn) {
+        if (!this.activo || this.cerrado || this.rondaCerrada || this.letras.has(letra)) return;
+        this.letras.add(letra);
+        btn.disabled = true;
+        const hay = this.cajas.filter(x => this.normalizar(x.letra) === letra);
+        if (hay.length) {
+          btn.classList.add('correct');
+          hay.forEach(x => x.caja.textContent = x.letra);
+          if (this.cajas.every(x => x.caja.textContent)) this.finRonda(true);
+        } else {
+          btn.classList.add('wrong');
+          this.errores++; this.erroresTotales++;
+          document.getElementById('m5-quedan').textContent = this.MAX_ERRORES - this.errores;
+          if (this.errores >= this.MAX_ERRORES - 1) document.getElementById('m5-intentos').classList.add('peligro');
+          const p = document.getElementById('m5-p' + this.errores);
+          if (p) { p.classList.remove('oculto'); p.classList.add('visible'); }
+          if (this.errores >= this.MAX_ERRORES) this.finRonda(false);
+        }
+      },
+
+      finRonda(gano) {
+        if (this.rondaCerrada) return;
+        this.rondaCerrada = true;
+        this.resultados[this.indice] = gano;
+        document.querySelectorAll('.m5-tecla').forEach(b => b.disabled = true);
+        const wrap = document.querySelector('.m5-wrap'); if (wrap) wrap.classList.add('cerrada');
+        const fb = document.getElementById('m5-feedback');
+        if (gano) fb.textContent = '¡Frase correcta! +' + Math.round(100 / this.FRASES.length) + ' puntos';
+        else {
+          const al = document.getElementById('m5-alerta');
+          al.hidden = false;
+          al.addEventListener('animationend', (e) => { if (e.target === al) al.hidden = true; });
+          this.cajas.forEach(x => { if (!x.caja.textContent) { x.caja.textContent = x.letra; x.caja.classList.add('falto'); } });
+          fb.textContent = 'Se agotaron los cuatro intentos.';
+        }
+        const sig = document.getElementById('m5-sig');
+        sig.textContent = this.indice === this.FRASES.length - 1 ? 'VER RESULTADOS' : 'SIGUIENTE FRASE';
+        sig.hidden = false;
+        sig.scrollIntoView({ block: 'nearest' });     // pantallas muy pequeñas: que el botón siempre quede a la vista
+      },
+
+      siguiente() {
+        if (this.cerrado || !this.rondaCerrada) return;
+        this.indice++;
+        if (this.indice < this.FRASES.length) this.pintarRonda();
+        else this.finalizar(true);
+      },
+
+      finalizar(completado) {
+        if (this.cerrado) return;
+        this.cerrado = true;
+        this.activo = false;
+        App.detenerCronometro();
+        if (this._tecla) { document.removeEventListener('keydown', this._tecla); this._tecla = null; }
+        const aciertos = this.resultados.filter(Boolean).length;
+        const puntos = Math.round(aciertos * 100 / this.FRASES.length);
+        const usados = Math.max(1, this.TIEMPO - (App.tiempoRestante || 0));
+        const detalle = this.FRASES.map((f, i) => ({
+          q: f,
+          tu: this.resultados[i] === true ? 'Resuelta' : this.resultados[i] === false ? 'No resuelta (4 errores)' : 'Sin terminar',
+          ok: this.resultados[i] === true,
+          correcta: f
+        }));
+        App.abrirModalResultados({
+          completado,
+          puntos,
+          correctas: aciertos,
+          incorrectas: this.erroresTotales,
+          segundosUsados: usados,
+          detalle,
+          onAvanzar: () => App.avanzarSiguienteBloque()
+        });
+      }
+    };
+    /* ===[ FIN ZONA BLOQUE 5 JS ]=== (no borrar esta línea) */
+
+    /* ===[ INICIO ZONA BLOQUE 6 JS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       MÓDULO 6: RELACIONAR
+       10 parejas (foto ↔ descripción) repartidas en rondas de 5 para que todo
+       se vea en el celular. Toca una foto y luego su descripción (o al revés):
+       se traza una línea. Tocar algo ya unido lo suelta. Con las 5 unidas se
+       habilita VERIFICAR; después pasa a la siguiente ronda.
+       ========================================================================== */
+    const ModuloBloque6 = {
+      TITULO: 'RELACIONAR',
+      TIEMPO: 240,              // segundos para todo el bloque (las 2 rondas)
+      POR_RONDA: 5,             // parejas por pantalla
+      MOSTRAR_NOMBRE: true,     // muestra el nombre sobre la foto
+      /* ✏️ Contenido (del documento PGN PLAY). Las fotos están en recursos/relacionar/.
+         deporte: nombre corto que se muestra en el resumen final. */
+      PAREJAS: [
+        { nombre: 'Mariana Pajón',          foto: 'recursos/relacionar/1.jpg',  deporte: 'BMX',
+          descripcion: 'Deporte que combina velocidad, equilibrio y habilidad sobre una bicicleta en una pista con obstáculos y saltos.' },
+        { nombre: 'Nairo Quintana',         foto: 'recursos/relacionar/2.jpg',  deporte: 'Ciclismo',
+          descripcion: 'Disciplina de resistencia en la que se recorren largas distancias sobre una bicicleta, en carretera o montaña.' },
+        { nombre: 'Linda Caicedo',          foto: 'recursos/relacionar/3.jpg',  deporte: 'Fútbol',
+          descripcion: 'Deporte de equipo cuyo objetivo es marcar goles en la portería contraria mediante pases, conducción y remates.' },
+        { nombre: 'María Camila Osorio',    foto: 'recursos/relacionar/4.jpg',  deporte: 'Tenis de campo',
+          descripcion: 'Deporte de raqueta en el que se golpea una pelota sobre una cancha dividida por una red.' },
+        { nombre: 'Caterine Ibargüen',      foto: 'recursos/relacionar/5.jpg',  deporte: 'Atletismo',
+          descripcion: 'Deporte de velocidad, potencia y técnica que incluye pruebas de saltos, lanzamientos y carreras.' },
+        { nombre: 'Óscar Figueroa',         foto: 'recursos/relacionar/6.jpg',  deporte: 'Levantamiento de pesas',
+          descripcion: 'Modalidad deportiva en la que se levanta una barra con discos, mediante movimientos técnicos de fuerza y potencia.' },
+        { nombre: 'Clara Juliana Guerrero', foto: 'recursos/relacionar/7.jpg',  deporte: 'Bolos',
+          descripcion: 'Deporte de precisión que consiste en derribar diez pinos mediante el lanzamiento de una bola.' },
+        { nombre: 'Yuri Alvear',            foto: 'recursos/relacionar/8.jpg',  deporte: 'Judo',
+          descripcion: 'Disciplina de combate en la que se utilizan técnicas de proyección, inmovilización y control del oponente.' },
+        { nombre: 'Bocín y mecha',          foto: 'recursos/relacionar/9.jpg',  deporte: 'Tejo',
+          descripcion: 'Elemento central de un deporte tradicional colombiano, donde se busca impactar una mecha con un disco metálico.' },
+        { nombre: 'Adriana Díaz',           foto: 'recursos/relacionar/10.jpg', deporte: 'Tenis de mesa',
+          descripcion: 'Disciplina en la que se utiliza una pequeña paleta para golpear una pelota sobre una mesa dividida por una red.' }
+      ],
+      COLORES: ['#2563eb', '#f97316', '#9333ea', '#0891b2', '#db2777'],
+
+      preparar() {
+        App.setTitulo(this.TITULO);
+        App.mostrarTopBar(true);
+        App.setInstrucciones('Toca una foto y luego su descripción. <strong>Toca algo ya unido para soltarlo.</strong>');
+        this.cerrado = false;
+        this.activo = false;
+        this.respuestas = {};                       // índice foto -> índice descripción elegida (todas las rondas)
+        this.rondas = [];
+        for (let i = 0; i < this.PAREJAS.length; i += this.POR_RONDA)
+          this.rondas.push(this.PAREJAS.slice(i, i + this.POR_RONDA).map((_, k) => i + k));
+        this.ronda = 0;
+        this.pintarRonda();
+      },
+
+      arrancar() {
+        this.activo = true;
+        App.iniciarCronometro(this.TIEMPO, (completado) => this.finalizar(completado));
+      },
+
+      pintarRonda() {
+        const idx = this.rondas[this.ronda];
+        this.sel = null;
+        this.uniones = {};                          // foto -> descripción (ronda actual)
+        this.colorDe = {};
+        this.verificada = false;
+        const mezclar = (arr) => arr.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+        const ordenA = mezclar(idx);
+        let ordenB;
+        do { ordenB = mezclar(idx); } while (idx.length > 1 && ordenB.some((v, k) => v === ordenA[k]));
+
+        const area = document.getElementById('app-dynamic-area');
+        const foto = (i) => {
+          const p = this.PAREJAS[i];
+          return `<button class="m6-card m6-foto" data-lado="a" data-i="${i}" aria-label="${escHtml(p.nombre)}">
+                    <img src="${escHtml(p.foto)}" alt="" draggable="false">
+                    ${this.MOSTRAR_NOMBRE ? `<span>${escHtml(p.nombre)}</span>` : ''}
+                  </button>`;
+        };
+        const desc = (i) => `<button class="m6-card m6-desc" data-lado="b" data-i="${i}">${escHtml(this.PAREJAS[i].descripcion)}</button>`;
+        area.innerHTML = `
+          <div class="m6-wrap">
+            <div class="m6-top">
+              <span class="m6-estado">Ronda ${this.ronda + 1} de ${this.rondas.length}</span>
+              <span class="m6-cuenta" id="m6-cuenta">Unidas 0/${idx.length}</span>
+            </div>
+            <div class="m6-board" id="m6-board">
+              <svg class="m6-svg" id="m6-svg"></svg>
+              <div class="m6-col izq">${ordenA.map(foto).join('')}</div>
+              <div class="m6-col der">${ordenB.map(desc).join('')}</div>
+            </div>
+            <button class="btn-siguiente m6-verificar" id="m6-verificar" disabled>VERIFICAR</button>
+          </div>`;
+        area.querySelectorAll('.m6-card').forEach(el => {
+          el.onclick = () => this.tocar(el.dataset.lado, Number(el.dataset.i));
+        });
+        document.getElementById('m6-verificar').onclick = () => this.verificar();
+
+        // Ajusta letra y líneas si cambia el tamaño (girar el celular, etc.)
+        if (this._ro) this._ro.disconnect();
+        const board = document.getElementById('m6-board');
+        if (window.ResizeObserver) { this._ro = new ResizeObserver(() => { this.ajustarTexto(); this.dibujar(false); }); this._ro.observe(board); }
+        else window.onresize = () => { this.ajustarTexto(); this.dibujar(false); };
+        this.ajustarTexto();
+      },
+
+      /* Achica la letra de las descripciones hasta que todas quepan completas */
+      ajustarTexto() {
+        const descs = [...document.querySelectorAll('.m6-desc')];
+        const board = document.getElementById('m6-board');
+        if (!descs.length || !board) return;
+        board.classList.remove('largo');
+        const sobra = () => descs.some(d => d.scrollHeight > d.clientHeight + 1);
+        let t = 13;
+        descs.forEach(d => d.style.fontSize = t + 'px');
+        while (t > 9 && sobra()) { t -= 0.5; descs.forEach(d => d.style.fontSize = t + 'px'); }
+        // Pantalla muy pequeña: en vez de cortar el texto, el tablero crece y se desliza
+        if (sobra()) { board.classList.add('largo'); descs.forEach(d => d.style.fontSize = '10px'); }
+      },
+
+      izqDe(j) { return Object.keys(this.uniones).map(Number).find(i => this.uniones[i] === j); },
+
+      tocar(lado, i) {
+        if (!this.activo || this.cerrado || this.verificada) return;
+        const izq = lado === 'a' ? (i in this.uniones ? i : undefined) : this.izqDe(i);
+        if (izq !== undefined) {                          // ya unida: se suelta y queda seleccionada
+          delete this.uniones[izq]; delete this.colorDe[izq];
+          this.sel = { lado, i };
+          this.pintar(); this.dibujar(false);
+          return;
+        }
+        if (!this.sel || this.sel.lado === lado) {        // seleccionar / cambiar selección
+          this.sel = (this.sel && this.sel.lado === lado && this.sel.i === i) ? null : { lado, i };
+          this.pintar();
+          return;
+        }
+        const a = lado === 'a' ? i : this.sel.i;          // unir
+        const b = lado === 'b' ? i : this.sel.i;
+        const usados = Object.values(this.colorDe);
+        this.uniones[a] = b;
+        this.colorDe[a] = this.COLORES.find(c => !usados.includes(c)) || this.COLORES[0];
+        this.sel = null;
+        this.pintar(); this.dibujar(a);
+      },
+
+      pintar() {
+        document.querySelectorAll('.m6-card').forEach(el => {
+          const lado = el.dataset.lado, i = Number(el.dataset.i);
+          const izq = lado === 'a' ? (i in this.uniones ? i : undefined) : this.izqDe(i);
+          el.classList.toggle('sel', !!this.sel && this.sel.lado === lado && this.sel.i === i);
+          el.classList.toggle('unida', izq !== undefined);
+          if (izq !== undefined) el.style.setProperty('--c', this.colorDe[izq]); else el.style.removeProperty('--c');
+        });
+        const n = Object.keys(this.uniones).length, total = this.rondas[this.ronda].length;
+        const c = document.getElementById('m6-cuenta');
+        if (c) c.textContent = `Unidas ${n}/${total}`;
+        const btn = document.getElementById('m6-verificar');
+        if (btn) btn.disabled = n < total;
+      },
+
+      dibujar(nueva) {
+        const board = document.getElementById('m6-board');
+        const svg = document.getElementById('m6-svg');
+        if (!board || !svg) return;
+        const rb = board.getBoundingClientRect();
+        if (!rb.width) return;
+        svg.setAttribute('viewBox', `0 0 ${rb.width} ${rb.height}`);
+        let html = '';
+        for (const k of Object.keys(this.uniones)) {
+          const a = Number(k), b = this.uniones[a];
+          const ea = board.querySelector(`.m6-card[data-lado="a"][data-i="${a}"]`);
+          const eb = board.querySelector(`.m6-card[data-lado="b"][data-i="${b}"]`);
+          if (!ea || !eb) continue;
+          const ra = ea.getBoundingClientRect(), r2 = eb.getBoundingClientRect();
+          const x1 = ra.right - rb.left, y1 = ra.top + ra.height / 2 - rb.top;
+          const x2 = r2.left - rb.left, y2 = r2.top + r2.height / 2 - rb.top;
+          const dx = Math.max(12, (x2 - x1) * 0.5);
+          const color = this.colorDe[a];
+          html += `<path d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}" stroke="${color}" ${nueva === a ? 'class="dibujar" data-anim="1"' : ''}></path>`;
+        }
+        svg.innerHTML = html;
+        const p = svg.querySelector('path[data-anim]');
+        if (p) { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.setProperty('--len', L); p.style.strokeDashoffset = L; }
+      },
+
+      verificar() {
+        if (this.cerrado || !this.activo || this.verificada) return;
+        this.verificada = true;
+        document.getElementById('m6-board').classList.add('bloqueado');
+        document.getElementById('m6-verificar').disabled = true;
+        let ok = 0;
+        Object.keys(this.uniones).forEach(k => {
+          const a = Number(k), b = this.uniones[a], bien = a === b;
+          if (bien) ok++;
+          this.respuestas[a] = b;
+          this.colorDe[a] = bien ? 'var(--verde-acierto)' : 'var(--rojo-fallo)';
+          document.querySelectorAll(`.m6-card[data-lado="a"][data-i="${a}"], .m6-card[data-lado="b"][data-i="${b}"]`)
+            .forEach(el => { el.classList.remove('unida', 'sel'); el.classList.add(bien ? 'ok' : 'mal'); });
+        });
+        this.dibujar(false);
+        const c = document.getElementById('m6-cuenta');
+        if (c) c.textContent = `Correctas ${ok}/${this.rondas[this.ronda].length}`;
+        setTimeout(() => {
+          if (this.cerrado) return;
+          this.ronda++;
+          if (this.ronda < this.rondas.length) this.pintarRonda();
+          else this.finalizar(true);
+        }, 2000);
+      },
+
+      finalizar(completado) {
+        if (this.cerrado) return;
+        // lo que esté unido en la ronda actual (sin verificar) también cuenta
+        if (!this.verificada) Object.keys(this.uniones).forEach(k => { this.respuestas[Number(k)] = this.uniones[k]; });
+        this.cerrado = true;
+        this.activo = false;
+        if (this._ro) { this._ro.disconnect(); this._ro = null; }
+        const total = this.PAREJAS.length;
+        const aciertos = this.PAREJAS.filter((_, i) => this.respuestas[i] === i).length;
+        const respondidas = Object.keys(this.respuestas).length;
+        const puntos = Math.round((aciertos / total) * 100);
+        const usados = Math.max(1, this.TIEMPO - (App.tiempoRestante || 0));
+        const detalle = this.PAREJAS.map((p, i) => {
+          const j = this.respuestas[i];
+          return {
+            q: p.nombre,
+            tu: j === undefined ? 'Sin unir' : `Tu respuesta: ${this.PAREJAS[j].deporte}`,
+            ok: j === i,
+            correcta: p.deporte,
+            cl: 'Correcta'
+          };
+        });
+        App.abrirModalResultados({
+          completado,
+          puntos,
+          correctas: aciertos,
+          incorrectas: respondidas - aciertos,
+          segundosUsados: usados,
+          detalle,
+          onAvanzar: () => App.avanzarSiguienteBloque()
+        });
+      }
+    };
+    /* ===[ FIN ZONA BLOQUE 6 JS ]=== (no borrar esta línea) */
+    /* ==========================================================================
+       PANTALLA FINAL: PODIO Y RESUMEN GENERAL
+       ========================================================================== */
+    const ModuloPodio = {
+      iniciar() {
+        App.setTitulo("¡RETO COMPLETADO!");
+        App.mostrarTopBar(false);
+        App.mostrarBotonFin(false);
+        App.setInstrucciones("¡Gran trabajo en equipo! Espera los resultados oficiales del administrador.");
+
+        const area = document.getElementById('app-dynamic-area');
+        area.innerHTML = `
+          <div class="podio-screen">
+            <div class="podio-trofeo">🏆</div>
+            <div>
+              <h2 class="podio-titulo">¡FELICITACIONES!</h2>
+              <div class="podio-equipo">${escHtml(App.equipo.nombre)}</div>
+            </div>
+            <div class="podio-total">
+              <span>Puntaje Total Acumulado</span>
+              <strong id="podio-total">${App.puntajeTotal} PTS</strong>
+            </div>
+            <p id="podio-puesto" style="font-size:0.9rem; font-weight:800; color:var(--azul-oscuro); margin:0;"></p>
+            <p id="podio-sync" style="font-size:0.75rem; color:#475569; margin:0;"></p>
+            <p style="font-size:0.82rem; color:#475569; margin:0;">Superaron con éxito los 6 bloques del Reto 360.</p>
+            <button class="btn-siguiente" id="btn-ver-resultados" style="animation:none;">📋 VER RESULTADOS</button>
+          </div>
+        `;
+        document.getElementById('btn-ver-resultados').onclick = () => ResumenFinal.abrir();
+        Net.actualizarSync();
+        if (Net.estado) Net.actualizarPodio(Net.estado, Net.estado.equipos.find(e => e.id === Net.estado.miEquipo));
+      }
+    };
+
+    /* ==========================================================================
+       RESUMEN DE RESPUESTAS (pantalla aparte, se abre desde el podio)
+       ========================================================================== */
+    const ResumenFinal = {
+      TITULOS: [null, 'Mente deportiva', 'Adivina la barra', 'Adivina el personaje', 'Sopa de letras', 'Ahorcado', 'Relacionar'],
+
+      abrir() {
+        this.render();
+        document.getElementById('resumen-overlay').classList.add('on');
+        document.getElementById('resumen-scroll').scrollTop = 0;
+        document.getElementById('resumen-volver').onclick = () => this.cerrar();
+      },
+
+      cerrar() { document.getElementById('resumen-overlay').classList.remove('on'); },
+
+      render() {
+        if (!App.hist || String(App.hist.eq) !== String(App.equipo.id)) App.histCargar();
+        const est = Net.estado;
+        const mio = est && est.miEquipo != null ? est.equipos.find(e => e.id === est.miEquipo) : null;
+        const cuenta = (items) => ({
+          ok: items.filter(i => i.ok === true).length,
+          mal: items.filter(i => i.ok === false).length
+        });
+
+        let totOk = 0, totMal = 0, bloquesHtml = '';
+        for (let n = 1; n <= 6; n++) {
+          const b = App.hist.bloques[n];
+          const items = b && b.items;
+          const srv = mio && mio.pts ? mio.pts[n - 1] : null;
+          const pts = b ? b.puntos : (srv !== null && srv !== undefined ? srv : null);
+          let cab = '';
+          if (pts !== null) cab += `${pts} pts`;
+          let cuerpo;
+          if (items && items.length) {
+            const c = cuenta(items);
+            totOk += c.ok; totMal += c.mal;
+            cab += ` · ✓${c.ok} ✗${c.mal}`;
+            cuerpo = items.map(it => {
+              const cls = it.ok === true ? 'ok' : it.ok === false ? 'mal' : 'neu';
+              const ic = it.ok === true ? '✓' : it.ok === false ? '✗' : '–';
+              const mostrarCor = it.correcta && (it.ok === false || it.siempre);
+              return `<div class="rs-item"><span class="rs-ic ${cls}">${ic}</span><div class="rs-body">
+                <div class="rs-q">${escHtml(it.q)}</div>
+                ${it.tu ? `<div class="rs-tu ${cls}">${escHtml(it.tu)}</div>` : ''}
+                ${mostrarCor ? `<div class="rs-cor">${escHtml(it.cl || 'Correcta')}: ${escHtml(it.correcta)}</div>` : ''}
+              </div></div>`;
+            }).join('');
+          } else {
+            cuerpo = '<div class="rs-vacio">El detalle de este bloque no está disponible en este dispositivo.</div>';
+          }
+          bloquesHtml += `<div class="rs-bloque">
+            <div class="rs-bloque-head"><span class="t">Bloque ${n} · ${escHtml(this.TITULOS[n])}</span><span class="p">${cab}</span></div>
+            ${cuerpo}</div>`;
+        }
+
+        const total = mio ? mio.total : App.puntajeTotal;
+        const top = `<div class="rs-total">
+          <div><div class="eq">${escHtml(App.equipo.nombre)}</div><div class="st">✓ ${totOk} correctas · ✗ ${totMal} incorrectas</div></div>
+          <div class="pt">${total} pts</div></div>`;
+        document.getElementById('resumen-scroll').innerHTML = top + bloquesHtml;
+      }
+    };
+
+    // Arranque inicial
+    window.addEventListener('DOMContentLoaded', () => {
+      App.init();
+    });
+  </script>
+</body>
+</html>

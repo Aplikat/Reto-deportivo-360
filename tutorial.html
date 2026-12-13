@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reto 360 · Así se juega</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ==========================================================================
+     TUTORIAL PARA PROYECTAR · RETO DEPORTIVO 360
+     Una pantalla por bloque, con un ejemplo animado (NO usa las preguntas reales).
+     Controles: → / Espacio / AvPág = siguiente · ← / RePág = anterior
+                0 = portada · 1-6 = ir al bloque · F = pantalla completa
+     Abrir directo en un bloque: tutorial.html#3
+     ========================================================================== */
+  :root {
+    --amarillo: #ffe601; --azul: #063853; --gris: #ededed; --blanco: #fff;
+    --verde: #10b981; --rojo: #ef4444; --suave: #5b7385;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #031c2a; overflow: hidden; font-family: 'Poppins', sans-serif; }
+  body.sin-cursor, body.sin-cursor * { cursor: none !important; }
+
+  /* Escenario fijo 1920x1080, escalado a la pantalla */
+  #escenario { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; background: var(--gris); overflow: hidden; }
+  .slide { position: absolute; inset: 0; display: none; }
+  .slide.activa { display: block; animation: entrar .5s ease both; }
+  @keyframes entrar { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+  /* Franja superior */
+  .franja { position: absolute; left: 0; right: 0; top: 0; height: 110px; background: var(--amarillo); display: flex; align-items: center; justify-content: flex-start; padding: 0 70px; }
+  .franja img { height: 78px; }
+  .franja .marca { font-weight: 900; font-size: 34px; color: var(--azul); letter-spacing: 1px; }
+
+  /* ---------- Portada ---------- */
+  .portada { background: radial-gradient(circle at 70% 30%, #0b4d70 0, var(--azul) 55%, #031c2a 100%); color: #fff; }
+  .portada .centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 26px; }
+  .portada img { height: 300px; filter: drop-shadow(0 10px 30px rgba(0,0,0,.35)); }
+  .portada h1 { margin: 0; font-size: 150px; line-height: .95; font-weight: 900; letter-spacing: 2px; }
+  .portada h1 span { color: var(--amarillo); }
+  .portada p { margin: 0; font-size: 56px; font-weight: 700; color: var(--amarillo); letter-spacing: 6px; text-transform: uppercase; }
+  .portada .bloques { display: flex; gap: 18px; margin-top: 40px; }
+  .portada .bloques div { background: rgba(255,255,255,.08); border: 2px solid rgba(255,230,1,.35); border-radius: 22px; padding: 18px 22px; width: 220px; font-size: 22px; font-weight: 700; line-height: 1.2; }
+  .portada .bloques b { display: block; color: var(--amarillo); font-size: 18px; letter-spacing: 2px; margin-bottom: 6px; }
+  .ico-portada { font-size: 44px; display: block; margin-bottom: 8px; }
+  .pista-teclas { position: absolute; bottom: 110px; left: 0; right: 0; text-align: center; font-size: 22px; color: rgba(255,255,255,.55); font-weight: 600; }
+
+  /* ---------- Pantalla de bloque ---------- */
+  .cuerpo { position: absolute; top: 110px; left: 0; right: 0; bottom: 70px; display: grid; grid-template-columns: 1fr 560px; gap: 60px; padding: 50px 80px 30px; }
+  .info { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+  .num { align-self: flex-start; background: var(--azul); color: var(--amarillo); font-weight: 900; font-size: 30px; letter-spacing: 4px; padding: 10px 30px; border-radius: 60px; }
+  .info h2 { margin: 0; font-size: 104px; line-height: .98; font-weight: 900; color: var(--azul); }
+  .info .lema { margin: 0; font-size: 36px; font-weight: 600; color: var(--suave); line-height: 1.3; }
+  .datos { display: flex; gap: 18px; flex-wrap: wrap; }
+  .dato { background: var(--blanco); border-radius: 24px; padding: 16px 26px; box-shadow: 0 6px 18px rgba(6,56,83,.08); display: flex; align-items: center; gap: 14px; }
+  .dato i { font-style: normal; font-size: 40px; }
+  .dato b { display: block; font-size: 40px; color: var(--azul); line-height: 1; font-weight: 900; }
+  .dato span { font-size: 20px; color: var(--suave); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .pasos { display: flex; flex-direction: column; gap: 16px; margin-top: 6px; }
+  .paso { display: flex; align-items: center; gap: 22px; background: var(--blanco); border-radius: 24px; padding: 18px 26px; font-size: 32px; font-weight: 600; color: var(--azul); line-height: 1.25; box-shadow: 0 6px 18px rgba(6,56,83,.06); }
+  .paso b { flex-shrink: 0; width: 58px; height: 58px; border-radius: 50%; background: var(--amarillo); color: var(--azul); display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; }
+  .paso strong { font-weight: 800; }
+
+  /* ---------- Celular de ejemplo ---------- */
+  .demo { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .etiqueta-ej { position: absolute; top: -6px; right: 10px; z-index: 5; background: var(--rojo); color: #fff; font-weight: 900; font-size: 22px; letter-spacing: 3px; padding: 8px 20px; border-radius: 40px; transform: rotate(6deg); box-shadow: 0 6px 14px rgba(239,68,68,.35); }
+  .cel { position: relative; width: 470px; height: 840px; background: #0d1b24; border-radius: 64px; padding: 18px; box-shadow: 0 30px 60px rgba(6,56,83,.35); }
+  .pantalla { position: relative; width: 100%; height: 100%; border-radius: 48px; overflow: hidden; background: var(--gris); display: flex; flex-direction: column; }
+  .p-head { height: 78px; flex-shrink: 0; background: var(--amarillo); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 24px; color: var(--azul); letter-spacing: 1px; }
+  .p-top { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px 6px; }
+  .p-chip { background: var(--azul); color: var(--amarillo); font-size: 15px; font-weight: 800; padding: 6px 14px; border-radius: 30px; letter-spacing: .5px; }
+  .p-reloj { background: #fff; color: var(--azul); font-weight: 900; font-size: 20px; padding: 6px 14px; border-radius: 30px; }
+  .p-area { flex: 1; min-height: 0; padding: 10px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .p-card { background: #fff; border-radius: 22px; padding: 18px; text-align: center; font-weight: 800; color: var(--azul); font-size: 21px; line-height: 1.3; box-shadow: 0 3px 8px rgba(6,56,83,.06); }
+  .opt { display: flex; align-items: center; gap: 12px; background: #fff; border: 3px solid rgba(6,56,83,.1); border-radius: 16px; padding: 12px 14px; font-size: 19px; font-weight: 600; color: var(--azul); transition: background .25s, color .25s, border-color .25s, opacity .25s; }
+  .opt b { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--azul); color: var(--amarillo); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .opt.ok { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .opt.ok b { background: #fff; color: var(--azul); }
+  .opt.bloq { opacity: .4; }
+  .msg { text-align: center; font-weight: 800; font-size: 20px; color: var(--verde); min-height: 30px; opacity: 0; transition: opacity .3s; }
+  .msg.ver { opacity: 1; }
+  .btn-sig { background: var(--azul); color: var(--amarillo); text-align: center; font-weight: 900; font-size: 20px; padding: 14px; border-radius: 40px; opacity: 0; transition: opacity .3s; }
+  .btn-sig.ver { opacity: 1; }
+  .barra-t { height: 10px; background: rgba(6,56,83,.12); border-radius: 10px; overflow: hidden; }
+  .barra-t i { display: block; height: 100%; width: 100%; background: var(--verde); transform-origin: left; }
+
+  /* Dedo que toca */
+  .dedo { position: absolute; z-index: 20; width: 70px; height: 70px; margin: -14px 0 0 -26px; font-size: 62px; line-height: 1; pointer-events: none;
+          transition: left .55s cubic-bezier(.45,.05,.3,1), top .55s cubic-bezier(.45,.05,.3,1), opacity .3s; opacity: 0; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); }
+  .dedo.ver { opacity: 1; }
+  .toque { position: absolute; z-index: 19; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 5px solid var(--amarillo); pointer-events: none; animation: toque .5s ease-out forwards; }
+  @keyframes toque { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+
+  /* Bloque 2: reproductor */
+  .rep { display: flex; align-items: center; gap: 20px; background: #fff; border-radius: 22px; padding: 18px; }
+  .play { position: relative; flex-shrink: 0; width: 110px; height: 110px; border-radius: 50%; background: var(--azul); color: var(--amarillo); display: flex; align-items: center; justify-content: center; font-size: 44px; }
+  .play svg { position: absolute; inset: -8px; width: 126px; height: 126px; transform: rotate(-90deg); }
+  .play circle { fill: none; stroke-width: 7; }
+  .play .f { stroke: rgba(6,56,83,.12); } .play .a { stroke: var(--amarillo); stroke-linecap: round; }
+  .rep-info { flex: 1; }
+  .rep-info b { display: block; font-size: 40px; font-weight: 900; color: var(--azul); line-height: 1; }
+  .eq { display: flex; align-items: flex-end; gap: 5px; height: 30px; margin: 10px 0 6px; }
+  .eq i { width: 7px; height: 6px; border-radius: 3px; background: var(--azul); opacity: .25; }
+  .eq.on i { opacity: 1; animation: eq .7s ease-in-out infinite; }
+  .eq i:nth-child(2){animation-delay:.12s!important} .eq i:nth-child(3){animation-delay:.3s!important} .eq i:nth-child(4){animation-delay:.05s!important} .eq i:nth-child(5){animation-delay:.22s!important} .eq i:nth-child(6){animation-delay:.4s!important}
+  @keyframes eq { 50% { height: 30px; } }
+  .rep-info span { font-size: 16px; font-weight: 600; color: var(--suave); }
+  .volumen { margin-top: 18px; font-size: 26px; font-weight: 800; color: var(--azul); background: var(--amarillo); padding: 10px 24px; border-radius: 40px; }
+
+  /* Bloque 3: imagen del personaje */
+  .foto-pj { flex: 1; min-height: 0; background: linear-gradient(160deg, #0b4d70, var(--azul)); border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; gap: 6px; position: relative; overflow: hidden; }
+  .foto-pj .silu { font-size: 150px; line-height: 1; }
+  .foto-pj small { font-size: 16px; font-weight: 700; opacity: .7; letter-spacing: 2px; }
+  .foto-pj .bt { position: absolute; left: 0; bottom: 0; height: 8px; width: 100%; background: var(--verde); transform-origin: left; }
+
+  /* Bloque 4: sopa */
+  .sopa { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: #000; padding: 8px; border-radius: 16px; }
+  .sopa span { aspect-ratio: 1; background: #fff; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 26px; color: var(--azul); transition: background .2s, color .2s; }
+  .sopa span.sel { background: var(--amarillo); }
+  .sopa span.ok { background: var(--verde); color: #fff; }
+  .prog { background: #fff; border-radius: 16px; padding: 10px 16px; display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; color: var(--azul); }
+  .prog b { color: var(--rojo); }
+
+  /* Bloque 5: ahorcado */
+  .horca { display: flex; justify-content: space-between; align-items: center; }
+  .horca svg { width: 150px; height: 150px; stroke: var(--azul); stroke-width: 5; fill: none; stroke-linecap: round; }
+  .horca .pz { opacity: 0; transition: opacity .3s; } .horca .pz.ver { opacity: 1; }
+  .intentos { background: var(--azul); color: #fff; font-weight: 700; font-size: 18px; padding: 8px 16px; border-radius: 16px; }
+  .frase { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 22px; padding: 6px 0; }
+  .frase div { display: flex; gap: 5px; }
+  .frase span { width: 30px; height: 40px; border-bottom: 4px solid var(--azul); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; color: var(--azul); }
+  .teclado { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .teclado span { background: #fff; border: 2px solid rgba(6,56,83,.1); border-radius: 10px; text-align: center; font-weight: 700; font-size: 19px; padding: 7px 0; color: var(--azul); transition: background .2s, color .2s; }
+  .teclado span.ok { background: var(--verde); color: #fff; border-color: var(--verde); }
+  .teclado span.mal { background: var(--rojo); color: #fff; border-color: var(--rojo); opacity: .6; }
+
+  /* Bloque 6: relacionar */
+  .tablero { position: relative; flex: 1; min-height: 0; background: #fff; border-radius: 22px; display: grid; grid-template-columns: 34% 16% 1fr; padding: 14px; }
+  .tablero svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .tablero path { fill: none; stroke-width: 5; stroke-linecap: round; }
+  .col { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 2; }
+  .col.d { grid-column: 3; }
+  .rc { flex: 1; border: 3px solid transparent; border-radius: 16px; background: var(--gris); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; color: var(--azul); transition: border-color .2s, background .2s; }
+  .col.i .rc { flex-direction: column; font-size: 15px; } .col.i .rc i { font-style: normal; font-size: 52px; line-height: 1.1; }
+  .col.d .rc { font-size: 16px; padding: 6px 10px; line-height: 1.25; }
+  .rc.sel { background: var(--amarillo); border-color: var(--azul); }
+  .rc.unida { border-color: var(--c); background: #fff; }
+  .rc.ok { border-color: var(--verde); background: #ecfdf5; }
+  .btn-ver { background: var(--azul); color: var(--amarillo); text-align: center; font-weight: 900; font-size: 20px; padding: 14px; border-radius: 40px; opacity: .4; transition: opacity .3s; }
+  .btn-ver.on { opacity: 1; }
+
+  /* Antes de empezar */
+  .emo-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .emo-grid span { aspect-ratio: 1; background: #fff; border: 2px solid rgba(6,56,83,.12); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 32px; transition: transform .2s, opacity .3s; }
+  .emo-grid span.oculto { opacity: 0; transform: scale(.5); }
+  .sel-grupo { background: #fff; border: 3px solid rgba(6,56,83,.15); border-radius: 18px; padding: 16px 18px; font-weight: 700; font-size: 20px; color: var(--azul); display: flex; justify-content: space-between; }
+  .foto-card { display: flex; align-items: center; gap: 14px; background: #fff; border: 3px dashed rgba(6,56,83,.25); border-radius: 18px; padding: 12px 14px; font-size: 17px; font-weight: 700; color: var(--azul); opacity: 0; transition: opacity .4s; }
+  .foto-card.ver { opacity: 1; }
+  .foto-card .circ { width: 60px; height: 60px; border-radius: 50%; background: var(--gris); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .podio-info { display: flex; gap: 18px; }
+
+  /* Navegación inferior */
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: var(--azul); display: flex; align-items: center; justify-content: center; gap: 10px; z-index: 30; }
+  .nav button { font-family: inherit; background: transparent; border: 2px solid rgba(255,255,255,.2); color: rgba(255,255,255,.75); font-weight: 700; font-size: 18px; padding: 8px 18px; border-radius: 30px; cursor: pointer; }
+  .nav button.act { background: var(--amarillo); border-color: var(--amarillo); color: var(--azul); }
+  .nav .flecha { font-size: 22px; padding: 6px 16px; }
+</style>
+</head>
+<body>
+<div id="escenario">
+
+  <!-- 0 · PORTADA -->
+  <section class="slide portada" data-nombre="Inicio">
+    <div class="centro">
+      <img src="imagen/logo.png" alt="Reto 360" onerror="this.style.display='none'">
+      <p>Así se juega</p>
+      <div class="bloques">
+        <div><b>BLOQUE 1</b><span class="ico-portada">🧠</span>Mente deportiva</div>
+        <div><b>BLOQUE 2</b><span class="ico-portada">🎵</span>Adivina la barra</div>
+        <div><b>BLOQUE 3</b><span class="ico-portada">🕵️</span>Adivina el personaje</div>
+        <div><b>BLOQUE 4</b><span class="ico-portada">🔤</span>Sopa de letras</div>
+        <div><b>BLOQUE 5</b><span class="ico-portada">🪢</span>Ahorcado</div>
+        <div><b>BLOQUE 6</b><span class="ico-portada">🔗</span>Relacionar</div>
+      </div>
+    </div>
+    <div class="pista-teclas">→ siguiente · ← anterior · 1-6 ir a un bloque · F pantalla completa</div>
+  </section>
+
+  <!-- 1 · ANTES DE EMPEZAR -->
+  <section class="slide" data-nombre="Antes de empezar" data-demo="inicio">
+    <div class="franja"><img src="imagen/logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div class="cuerpo">
+      <div class="info">
+        <span class="num">ANTES DE EMPEZAR</span>
+        <h2>Prepara a tu equipo</h2>
+        <p class="lema">Un solo celular por equipo. Todos juegan al tiempo y el avance se ve en vivo en pantalla.</p>
+        <div class="pasos">
+          <div class="paso"><b>1</b><span>Abre el juego y <strong>elige tu grupo</strong>. Una vez elegido, no se cambia.</span></div>
+          <div class="paso"><b>2</b><span>Escoge el <strong>emoji</strong> de tu equipo. Si otro lo elige primero, desaparece.</span></div>
+          <div class="paso"><b>3</b><span>Si quieren, suban una <strong>foto del equipo</strong>. Saldrá aquí en pantalla.</span></div>
+        </div>
+        <div class="datos">
+          <div class="dato"><i>🎯</i><div><b>6 retos</b><span>hasta 100 pts c/u</span></div></div>
+          <div class="dato"><i>🏆</i><div><b>Top 5</b><span>clasifican</span></div></div>
+        </div>
+      </div>
+      <div class="demo"><span class="etiqueta-ej">EJEMPLO</span>
+        <div class="cel"><div class="pantalla">
+          <div class="p-head"><img src="imagen/logo.png" alt="" style="height:56px" onerror="this.style.display='none'"></div>
+          <div class="p-area" style="padding-top:22px; gap:16px">
+            <div class="p-card" style="font-size:24px">SELECCIONA TU GRUPO</div>
+            <div class="sel-grupo" data-r="grupo"><span data-r="grupo-txt">Elige un equipo...</span><span>▾</span></div>
+            <div style="text-align:center;font-weight:800;color:var(--azul);font-size:18px">Elige el emoji de tu equipo</div>
+            <div class="emo-grid" data-r="emojis"></div>
+            <div class="foto-card" data-r="foto"><div class="circ">📷</div><div>Foto del equipo<br><span style="font-weight:600;color:var(--suave);font-size:14px">Opcional</span></div></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · BLOQUE 1 -->
+  <section class="slide" data-nombre="1 · Mente deportiva" data-demo="b1">
+    <div class="franja"><img src="imagen/logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div class="cuerpo">
+      <div class="info">
+        <span class="num">BLOQUE 1</span>
+        <h2>Mente deportiva</h2>
+        <p class="lema">Preguntas de cultura deportiva con cuatro opciones de respuesta.</p>
+        <div class="datos">
+          <div class="dato"><i>❓</i><div><b>10</b><span>preguntas</span></div></div>
+          <div class="dato"><i>⏱️</i><div><b>20 s</b><span>por pregunta</span></div></div>
+          <div class="dato"><i>⭐</i><div><b>10 pts</b><span>por acierto</span></div></div>
+        </div>
+        <div class="pasos">
+          <div class="paso"><b>1</b><span>Lean la pregunta en el celular.</span></div>
+          <div class="paso"><b>2</b><span>Toquen la respuesta: <strong>A, B, C o D</strong>. Solo hay una oportunidad.</span></div>
+          <div class="paso"><b>3</b><span>Vean si acertaron y pulsen <strong>SIGUIENTE</strong>.</span></div>
+        </div>
+      </div>
+      <div class="demo"><span class="etiqueta-ej">EJEMPLO</span>
+        <div class="cel"><div class="pantalla">
+          <div class="p-head">MENTE DEPORTIVA</div>
+          <div class="p-top"><span class="p-chip">PREGUNTA 1 DE 10</span><span class="p-reloj" data-r="reloj">00:20</span></div>
+          <div class="p-area">
+            <div class="barra-t"><i data-r="barra"></i></div>
+            <div class="p-card">¿Cuántos jugadores tiene un equipo de fútbol en la cancha?</div>
+            <div class="opt" data-r="o0"><b>A</b>9</div>
+            <div class="opt" data-r="o1"><b>B</b>10</div>
+            <div class="opt" data-r="o2"><b>C</b>11</div>
+            <div class="opt" data-r="o3"><b>D</b>12</div>
+            <div class="msg" data-r="msg">¡Respuesta correcta! +10 puntos</div>
+            <div class="btn-sig" data-r="sig">SIGUIENTE</div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · BLOQUE 2 -->
+  <section class="slide" data-nombre="2 · Adivina la barra" data-demo="b2">
+    <div class="franja"><img src="imagen/logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div class="cuerpo">
+      <div class="info">
+        <span class="num">BLOQUE 2</span>
+        <h2>Adivina la barra</h2>
+        <p class="lema">Escuchen un fragmento de un canto de barra y digan de qué equipo es.</p>
+        <div class="datos">
+          <div class="dato"><i>🎵</i><div><b>5</b><span>canciones</span></div></div>
+          <div class="dato"><i>🎧</i><div><b>8 s</b><span>cada fragmento</span></div></div>
+          <div class="dato"><i>⭐</i><div><b>20 pts</b><span>por acierto</span></div></div>
+        </div>
+        <div class="pasos">
+          <div class="paso"><b>1</b><span>Toquen <strong>▶</strong> para escuchar. Suena <strong>una sola vez</strong>.</span></div>
+          <div class="paso"><b>2</b><span>Mientras suena, las opciones están bloqueadas.</span></div>
+          <div class="paso"><b>3</b><span>Al terminar, elijan el <strong>equipo</strong> correcto.</span></div>
+        </div>
+      </div>
+      <div class="demo"><span class="etiqueta-ej">EJEMPLO</span>
+        <div class="cel"><div class="pantalla">
+          <div class="p-head">ADIVINA LA BARRA</div>
+          <div class="p-top"><span class="p-chip">BARRA 1 DE 5</span><span class="p-reloj">03:00</span></div>
+          <div class="p-area">
+            <div class="rep">
+              <div class="play" data-r="play"><svg viewBox="0 0 100 100"><circle class="f" cx="50" cy="50" r="46"/><circle class="a" data-r="anillo" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="289"/></svg><span data-r="ico">▶</span></div>
+              <div class="rep-info"><b data-r="seg">00:08</b><div class="eq" data-r="eq"><i></i><i></i><i></i><i></i><i></i><i></i></div><span data-r="txt">Toca para escuchar</span></div>
+            </div>
+            <div class="p-card">¿De qué equipo es esta barra?</div>
+            <div class="opt bloq" data-r="o0"><b>A</b>Equipo Azul</div>
+            <div class="opt bloq" data-r="o1"><b>B</b>Equipo Rojo</div>
+            <div class="opt bloq" data-r="o2"><b>C</b>Equipo Verde</div>
+            <div class="opt bloq" data-r="o3"><b>D</b>Equipo Amarillo</div>
+          </div>
+        </div></div>
+        <div class="volumen">🔊 ¡Suban el volumen del celular!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · BLOQUE 3 -->
+  <section class="slide" data-nombre="3 · Adivina el personaje" data-demo="b3">
+    <div class="franja"><img src="imagen/logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div class="cuerpo">
+      <div class="info">
+        <span class="num">BLOQUE 3</span>
+        <h2>Adivina el personaje</h2>
+        <p class="lema">Aparece la imagen de un personaje del deporte. ¿Quién es?</p>
+        <div class="datos">
+          <div class="dato"><i>🕵️</i><div><b>8</b><span>personajes</span></div></div>
+          <div class="dato"><i>⏱️</i><div><b>30 s</b><span>por personaje</span></div></div>
+          <div class="dato"><i>⭐</i><div><b>100 pts</b><span>en total</span></div></div>
+        </div>
+        <div class="pasos">
+          <div class="paso"><b>1</b><span>Miren la imagen y sus <strong>pistas</strong>: uniforme, deporte, bandera…</span></div>
+          <div class="paso"><b>2</b><span>Elijan el nombre correcto entre <strong>4 opciones</strong>.</span></div>
+          <div class="paso"><b>3</b><span>Si se acaba el tiempo, pasa al siguiente personaje.</span></div>
+        </div>
+      </div>
+      <div class="demo"><span class="etiqueta-ej">EJEMPLO</span>
+        <div class="cel"><div class="pantalla">
+          <div class="p-head">ADIVINA EL PERSONAJE</div>
+          <div class="p-top"><span class="p-chip">PERSONAJE 1 DE 8</span><span class="p-reloj" data-r="reloj">00:30</span></div>
+          <div class="p-area">
+            <div class="foto-pj"><small>¿QUIÉN ES?</small><div class="silu">🏊‍♂️</div><small>🥇 🥇 🥇 · 🇺🇸</small><i class="bt" data-r="bt"></i></div>
+            <div class="opt" data-r="o0"><b>A</b>Michael Phelps</div>
+            <div class="opt" data-r="o1"><b>B</b>Simone Biles</div>
+            <div class="opt" data-r="o2"><b>C</b>Lionel Messi</div>
+            <div class="opt" data-r="o3"><b>D</b>Serena Williams</div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · BLOQUE 4 -->
+  <section class="slide" data-nombre="4 · Sopa de letras" data-demo="b4">
+    <div class="franja"><img src="imagen/logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div class="cuerpo">
+      <div class="info">
+        <span class="num">BLOQUE 4</span>
+        <h2>Sopa de letras</h2>
+        <p class="lema">Encuentren palabras relacionadas con el deporte escondidas en el tablero.</p>
+        <div class="datos">
+          <div class="dato"><i>🔤</i><div><b>15</b><span>palabras</span></div></div>
+          <div class="dato"><i>⏱️</i><div><b>3 min</b><span>en total</span></div></div>
+          <div class="dato"><i>⭐</i><div><b>100 pts</b><span>si las hallan todas</span></div></div>
+        </div>
+        <div class="pasos">
+          <div class="paso"><b>1</b><span>Busquen una palabra: puede ir <strong>en cualquier dirección</strong>, incluso en diagonal o al revés.</span></div>
+          <div class="paso"><b>2</b><span><strong>Deslicen el dedo</strong> en línea recta de la primera a la última letra.</span></div>
+          <div class="paso"><b>3</b><span>Si es correcta se pinta de <strong>verde</strong>. Al final, las que faltaron salen en rojo.</span></div>
+        </div>
+      </div>
+      <div class="demo"><span class="etiqueta-ej">EJEMPLO</span>
+        <div class="cel"><div class="pantalla">
+          <div class="p-head">SOPA DE LETRAS</div>
+          <div class="p-top"><span class="p-chip">PISTA: DEPORTES</span><span class="p-reloj">03:00</span></div>
+          <div class="p-area" style="justify-content:center">
+            <div class="prog"><span>PALABRAS DE EJEMPLO</span><span>FALTAN: <b data-r="faltan">2</b></span></div>
+            <div class="sopa" data-r="sopa"></div>
+            <div class="msg" data-r="msg"></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · BLOQUE 5 -->
+  <section class="slide" data-nombre="5 · Ahorcado" data-demo="b5">
+    <div class="franja"><img src="imagen/logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div class="cuerpo">
+      <div class="info">
+        <span class="num">BLOQUE 5</span>
+        <h2>Ahorcado</h2>
+        <p class="lema">Descubran frases relacionadas con el deporte, letra por letra.</p>
+        <div class="datos">
+          <div class="dato"><i>💬</i><div><b>2</b><span>frases</span></div></div>
+          <div class="dato"><i>❌</i><div><b>4</b><span>errores por frase</span></div></div>
+          <div class="dato"><i>⭐</i><div><b>50 pts</b><span>por frase</span></div></div>
+        </div>
+        <div class="pasos">
+          <div class="paso"><b>1</b><span>Toquen una <strong>letra</strong> del teclado.</span></div>
+          <div class="paso"><b>2</b><span>Si está en la frase, aparece. Si no, se dibuja una parte del muñeco.</span></div>
+          <div class="paso"><b>3</b><span>Completen la frase <strong>antes de 4 errores</strong>.</span></div>
+        </div>
+      </div>
+      <div class="demo"><span class="etiqueta-ej">EJEMPLO</span>
+        <div class="cel"><div class="pantalla">
+          <div class="p-head">AHORCADO</div>
+          <div class="p-top"><span class="p-chip">FRASE 1 DE 2</span><span class="intentos">Intentos: <b data-r="int">4</b></span></div>
+          <div class="p-area">
+            <div class="horca">
+              <svg viewBox="0 0 145 155"><path stroke-width="7" d="M12 145 H74 M43 145 V13 H99 V23"/>
+                <circle class="pz" data-r="p1" cx="99" cy="39" r="13"/><path class="pz" data-r="p2" d="M99 52 V92"/>
+                <path class="pz" data-r="p3" d="M99 62 L78 82 M99 62 L120 82"/><path class="pz" data-r="p4" d="M99 92 L78 125 M99 92 L120 125"/></svg>
+              <div class="msg" data-r="msg" style="flex:1">¡Frase correcta!<br>+50 puntos</div>
+            </div>
+            <div class="frase" data-r="frase"></div>
+            <div class="teclado" data-r="teclado"></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · BLOQUE 6 -->
+  <section class="slide" data-nombre="6 · Relacionar" data-demo="b6">
+    <div class="franja"><img src="imagen/logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div class="cuerpo">
+      <div class="info">
+        <span class="num">BLOQUE 6</span>
+        <h2>Relacionar</h2>
+        <p class="lema">Unan cada imagen con la descripción que le corresponde.</p>
+        <div class="datos">
+          <div class="dato"><i>🔗</i><div><b>10</b><span>parejas</span></div></div>
+          <div class="dato"><i>📱</i><div><b>2 rondas</b><span>de 5 parejas</span></div></div>
+          <div class="dato"><i>⭐</i><div><b>10 pts</b><span>por pareja</span></div></div>
+        </div>
+        <div class="pasos">
+          <div class="paso"><b>1</b><span>Toquen una <strong>imagen</strong> y luego su <strong>descripción</strong>: se traza una línea.</span></div>
+          <div class="paso"><b>2</b><span>¿Se equivocaron? Toquen la pareja unida y se suelta.</span></div>
+          <div class="paso"><b>3</b><span>Con todas unidas, pulsen <strong>VERIFICAR</strong>.</span></div>
+        </div>
+      </div>
+      <div class="demo"><span class="etiqueta-ej">EJEMPLO</span>
+        <div class="cel"><div class="pantalla">
+          <div class="p-head">RELACIONAR</div>
+          <div class="p-top"><span class="p-chip">RONDA 1 DE 2</span><span class="p-reloj" data-r="cuenta" style="font-size:16px">Unidas 0/3</span></div>
+          <div class="p-area">
+            <div class="tablero" data-r="tablero">
+              <svg data-r="svg"></svg>
+              <div class="col i">
+                <div class="rc" data-a="0"><i>🧤</i>Guantes</div>
+                <div class="rc" data-a="1"><i>🏁</i>Bandera</div>
+                <div class="rc" data-a="2"><i>⏱️</i>Cronómetro</div>
+              </div>
+              <div class="col d">
+                <div class="rc" data-b="2">Mide el tiempo de una carrera</div>
+                <div class="rc" data-b="0">Los usa el portero para atajar</div>
+                <div class="rc" data-b="1">Marca la llegada a la meta</div>
+              </div>
+            </div>
+            <div class="btn-ver" data-r="ver">VERIFICAR</div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="nav" id="nav"></nav>
+</div>
+
+<script>
+  /* ---------- Escala del escenario 1920x1080 ---------- */
+  const esc = document.getElementById('escenario');
+  let escala = 1;
+  function ajustar() {
+    escala = Math.min(innerWidth / 1920, innerHeight / 1080);
+    esc.style.transform = `translate(-50%, -50%) scale(${escala})`;
+  }
+  addEventListener('resize', ajustar); ajustar();
+
+  /* ---------- Navegación ---------- */
+  const slides = [...document.querySelectorAll('.slide')];
+  const nav = document.getElementById('nav');
+  let actual = 0, corrida = 0;
+  nav.innerHTML = '<button class="flecha" data-ir="-1">◀</button>' +
+    slides.map((s, i) => `<button data-i="${i}">${s.dataset.nombre}</button>`).join('') +
+    '<button class="flecha" data-ir="1">▶</button>';
+  nav.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ir) mostrar(actual + Number(b.dataset.ir)); else mostrar(Number(b.dataset.i));
+  };
+  function mostrar(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides[actual].classList.remove('activa');
+    actual = i;
+    const s = slides[i];
+    s.classList.add('activa');
+    nav.querySelectorAll('button[data-i]').forEach(b => b.classList.toggle('act', Number(b.dataset.i) === i));
+    history.replaceState(null, '', i ? '#' + (i >= 2 ? i - 1 : 'inicio') : '#');
+    corrida++;
+    if (s.dataset.demo) DEMOS[s.dataset.demo](s, corrida);
+  }
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); mostrar(actual + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); mostrar(actual - 1); }
+    else if (e.key === 'Home' || e.key === '0') mostrar(0);
+    else if (/^[1-6]$/.test(e.key)) mostrar(Number(e.key) + 1);
+    else if (e.key.toLowerCase() === 'i') mostrar(1);
+    else if (e.key.toLowerCase() === 'f') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); }
+  });
+  // ocultar el cursor cuando no se mueve
+  let tCursor; addEventListener('mousemove', () => { document.body.classList.remove('sin-cursor'); clearTimeout(tCursor); tCursor = setTimeout(() => document.body.classList.add('sin-cursor'), 2500); });
+
+  /* ---------- Utilidades de animación ---------- */
+  const espera = (ms) => new Promise(r => setTimeout(r, ms));
+  const R = (s, n) => s.querySelector(`[data-r="${n}"]`);
+  function dedo(s) {
+    let d = s.querySelector('.dedo');
+    if (!d) { d = document.createElement('div'); d.className = 'dedo'; d.textContent = '👆'; s.querySelector('.pantalla').appendChild(d); }
+    return d;
+  }
+  function pos(s, el) {   // centro del elemento dentro de la pantalla del celular (sin escala)
+    const p = s.querySelector('.pantalla').getBoundingClientRect(), r = el.getBoundingClientRect();
+    return { x: (r.left + r.width / 2 - p.left) / escala, y: (r.top + r.height / 2 - p.top) / escala };
+  }
+  async function tocar(s, el, vivo) {
+    const d = dedo(s), p = pos(s, el);
+    d.classList.add('ver'); d.style.left = p.x + 'px'; d.style.top = p.y + 'px';
+    await espera(650); if (!vivo()) return;
+    const t = document.createElement('div'); t.className = 'toque'; t.style.left = p.x + 'px'; t.style.top = p.y + 'px';
+    s.querySelector('.pantalla').appendChild(t); setTimeout(() => t.remove(), 600);
+    await espera(200);
+  }
+  const esconderDedo = (s) => { const d = s.querySelector('.dedo'); if (d) d.classList.remove('ver'); };
+  function cuenta(el, desde, ms, vivo, fmt = (v) => '00:' + String(v).padStart(2, '0')) {
+    // muestra una cuenta atrás acelerada (desde -> 0) en ms milisegundos
+    const t0 = performance.now();
+    return new Promise(res => {
+      const paso = () => {
+        if (!vivo()) return res();
+        const k = Math.min(1, (performance.now() - t0) / ms);
+        el.textContent = fmt(Math.ceil(desde * (1 - k)));
+        if (k < 1) requestAnimationFrame(paso); else res();
+      };
+      paso();
+    });
+  }
+
+  /* ---------- Ejemplos animados (contenido inventado, no es del juego) ---------- */
+  const DEMOS = {
+    async inicio(s, id) {
+      const vivo = () => id === corrida;
+      const EM = ['🎄','🎅','🤶','⛄','🦌','🎁','🔔','⭐','🍪','🧦','🎉','⚽','🏀','🏐','🎾','🏓','🎳','🥊','🚴','🏆','🥇','🎯'];
+      while (vivo()) {
+        R(s, 'grupo-txt').textContent = 'Elige un equipo...';
+        R(s, 'emojis').innerHTML = EM.map(e => `<span>${e}</span>`).join('');
+        R(s, 'foto').classList.remove('ver');
+        await espera(900); if (!vivo()) return;
+        await tocar(s, R(s, 'grupo'), vivo); if (!vivo()) return;
+        R(s, 'grupo-txt').textContent = 'Equipo Ejemplo 🔒';
+        await espera(700); if (!vivo()) return;
+        const sp = [...R(s, 'emojis').children];
+        sp[5].classList.add('oculto'); sp[13].classList.add('oculto');     // otros equipos ya eligieron
+        await espera(900); if (!vivo()) return;
+        await tocar(s, sp[11], vivo); if (!vivo()) return;
+        R(s, 'grupo-txt').textContent = '⚽ Equipo Ejemplo 🔒';
+        sp.forEach((x, i) => { if (i !== 11) x.classList.add('oculto'); });
+        await espera(600); R(s, 'foto').classList.add('ver');
+        await espera(800); if (!vivo()) return;
+        await tocar(s, R(s, 'foto'), vivo);
+        esconderDedo(s);
+        await espera(2600);
+      }
+    },
+    async b1(s, id) {
+      const vivo = () => id === corrida;
+      while (vivo()) {
+        for (let i = 0; i < 4; i++) R(s, 'o' + i).className = 'opt';
+        R(s, 'msg').classList.remove('ver'); R(s, 'sig').classList.remove('ver');
+        R(s, 'barra').style.transition = 'none'; R(s, 'barra').style.transform = 'scaleX(1)'; R(s, 'reloj').textContent = '00:20';
+        await espera(500); if (!vivo()) return;
+        R(s, 'barra').style.transition = 'transform 3s linear'; R(s, 'barra').style.transform = 'scaleX(.4)';
+        cuenta(R(s, 'reloj'), 20, 3000, vivo, (v) => '00:' + String(Math.max(8, v)).padStart(2, '0'));
+        await espera(1400); if (!vivo()) return;
+        await tocar(s, R(s, 'o2'), vivo); if (!vivo()) return;
+        R(s, 'o2').classList.add('ok'); R(s, 'msg').classList.add('ver');
+        await espera(1600); if (!vivo()) return;
+        R(s, 'sig').classList.add('ver');
+        await tocar(s, R(s, 'sig'), vivo);
+        esconderDedo(s);
+        await espera(2200);
+      }
+    },
+    async b2(s, id) {
+      const vivo = () => id === corrida;
+      const C = 289;
+      while (vivo()) {
+        for (let i = 0; i < 4; i++) R(s, 'o' + i).className = 'opt bloq';
+        R(s, 'anillo').setAttribute('stroke-dashoffset', C); R(s, 'ico').textContent = '▶';
+        R(s, 'seg').textContent = '00:08'; R(s, 'txt').textContent = 'Toca para escuchar'; R(s, 'eq').classList.remove('on');
+        await espera(800); if (!vivo()) return;
+        await tocar(s, R(s, 'play'), vivo); if (!vivo()) return;
+        esconderDedo(s);
+        R(s, 'ico').textContent = '♪'; R(s, 'eq').classList.add('on'); R(s, 'txt').textContent = 'Escuchando…';
+        const t0 = performance.now(), T = 4000;
+        await new Promise(res => { const f = () => { if (!vivo()) return res(); const k = Math.min(1, (performance.now() - t0) / T);
+          R(s, 'anillo').setAttribute('stroke-dashoffset', C * (1 - k)); R(s, 'seg').textContent = '00:0' + Math.ceil(8 * (1 - k));
+          if (k < 1) requestAnimationFrame(f); else res(); }; f(); });
+        if (!vivo()) return;
+        R(s, 'ico').textContent = '✓'; R(s, 'eq').classList.remove('on'); R(s, 'txt').textContent = '¡Listo! Elige tu respuesta.';
+        for (let i = 0; i < 4; i++) R(s, 'o' + i).classList.remove('bloq');
+        await espera(900); if (!vivo()) return;
+        await tocar(s, R(s, 'o1'), vivo); if (!vivo()) return;
+        R(s, 'o1').classList.add('ok'); esconderDedo(s);
+        await espera(2600);
+      }
+    },
+    async b3(s, id) {
+      const vivo = () => id === corrida;
+      while (vivo()) {
+        for (let i = 0; i < 4; i++) R(s, 'o' + i).className = 'opt';
+        R(s, 'bt').style.transition = 'none'; R(s, 'bt').style.transform = 'scaleX(1)'; R(s, 'reloj').textContent = '00:30';
+        await espera(500); if (!vivo()) return;
+        R(s, 'bt').style.transition = 'transform 3.2s linear'; R(s, 'bt').style.transform = 'scaleX(.45)';
+        cuenta(R(s, 'reloj'), 30, 3200, vivo, (v) => '00:' + String(Math.max(14, v)).padStart(2, '0'));
+        await espera(1800); if (!vivo()) return;
+        await tocar(s, R(s, 'o0'), vivo); if (!vivo()) return;
+        R(s, 'o0').classList.add('ok'); esconderDedo(s);
+        await espera(2800);
+      }
+    },
+    async b4(s, id) {
+      const vivo = () => id === corrida;
+      const G = ['XMETAQP','GLRWTOB','OZAKNUE','LCVDSHR','PYBIEFM','QJSALTO','UNKWCRD'];
+      const sopa = R(s, 'sopa');
+      const celda = (f, c) => sopa.children[f * 7 + c];
+      while (vivo()) {
+        sopa.innerHTML = G.join('').split('').map(l => `<span>${l}</span>`).join('');
+        R(s, 'faltan').textContent = '2'; R(s, 'msg').textContent = ''; R(s, 'msg').classList.remove('ver');
+        await espera(900); if (!vivo()) return;
+        // META: fila 0, columnas 1-4 (horizontal)
+        await arrastrar(s, [[0,1],[0,2],[0,3],[0,4]], celda, vivo); if (!vivo()) return;
+        R(s, 'faltan').textContent = '1'; R(s, 'msg').textContent = '¡META!'; R(s, 'msg').classList.add('ver');
+        await espera(1300); if (!vivo()) return;
+        // GOL: columna 0, filas 1-3 (vertical)
+        await arrastrar(s, [[1,0],[2,0],[3,0]], celda, vivo); if (!vivo()) return;
+        R(s, 'faltan').textContent = '0'; R(s, 'msg').textContent = '¡GOL!';
+        esconderDedo(s);
+        await espera(2800);
+      }
+    },
+    async b5(s, id) {
+      const vivo = () => id === corrida;
+      const FRASE = 'JUEGO LIMPIO';
+      const ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+      const jugadas = ['E', 'X', 'O', 'I', 'L', 'J', 'U', 'G', 'M', 'P'];
+      while (vivo()) {
+        R(s, 'frase').innerHTML = FRASE.split(' ').map(p => `<div>${[...p].map(l => `<span data-l="${l}"></span>`).join('')}</div>`).join('');
+        R(s, 'teclado').innerHTML = [...ABC].map(l => `<span data-k="${l}">${l}</span>`).join('');
+        R(s, 'int').textContent = '4'; R(s, 'msg').classList.remove('ver');
+        s.querySelectorAll('.pz').forEach(p => p.classList.remove('ver'));
+        await espera(800); if (!vivo()) return;
+        let errores = 0;
+        for (const l of jugadas) {
+          const k = R(s, 'teclado').querySelector(`[data-k="${l}"]`);
+          await tocar(s, k, vivo); if (!vivo()) return;
+          const cajas = R(s, 'frase').querySelectorAll(`[data-l="${l}"]`);
+          if (cajas.length) { k.classList.add('ok'); cajas.forEach(c => c.textContent = l); }
+          else { k.classList.add('mal'); errores++; R(s, 'int').textContent = 4 - errores; R(s, 'p' + errores).classList.add('ver'); }
+          await espera(250);
+        }
+        R(s, 'msg').classList.add('ver'); esconderDedo(s);
+        await espera(3000);
+      }
+    },
+    async b6(s, id) {
+      const vivo = () => id === corrida;
+      const tab = R(s, 'tablero'), svg = R(s, 'svg');
+      const COL = ['#2563eb', '#f97316', '#9333ea'];
+      const A = (i) => tab.querySelector(`[data-a="${i}"]`), B = (i) => tab.querySelector(`[data-b="${i}"]`);
+      const linea = (a, b, color) => {
+        const t = tab.getBoundingClientRect(), ra = A(a).getBoundingClientRect(), rb = B(b).getBoundingClientRect();
+        const x1 = (ra.right - t.left) / escala, y1 = (ra.top + ra.height / 2 - t.top) / escala;
+        const x2 = (rb.left - t.left) / escala, y2 = (rb.top + rb.height / 2 - t.top) / escala, dx = (x2 - x1) / 2;
+        svg.setAttribute('viewBox', `0 0 ${t.width / escala} ${t.height / escala}`);
+        svg.insertAdjacentHTML('beforeend', `<path data-p="${a}" d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}" stroke="${color}"/>`);
+      };
+      while (vivo()) {
+        svg.innerHTML = ''; tab.querySelectorAll('.rc').forEach(r => { r.className = 'rc'; r.style.removeProperty('--c'); });
+        R(s, 'cuenta').textContent = 'Unidas 0/3'; R(s, 'ver').classList.remove('on');
+        await espera(800); if (!vivo()) return;
+        for (let i = 0; i < 3; i++) {
+          await tocar(s, A(i), vivo); if (!vivo()) return;
+          A(i).classList.add('sel');
+          await espera(250);
+          await tocar(s, B(i), vivo); if (!vivo()) return;
+          A(i).classList.remove('sel');
+          [A(i), B(i)].forEach(x => { x.classList.add('unida'); x.style.setProperty('--c', COL[i]); });
+          linea(i, i, COL[i]);
+          R(s, 'cuenta').textContent = `Unidas ${i + 1}/3`;
+          await espera(350);
+        }
+        R(s, 'ver').classList.add('on');
+        await tocar(s, R(s, 'ver'), vivo); if (!vivo()) return;
+        tab.querySelectorAll('.rc').forEach(r => { r.classList.remove('unida'); r.classList.add('ok'); });
+        svg.querySelectorAll('path').forEach(p => p.setAttribute('stroke', '#10b981'));
+        R(s, 'cuenta').textContent = 'Correctas 3/3';
+        esconderDedo(s);
+        await espera(2800);
+      }
+    }
+  };
+  async function arrastrar(s, celdas, celda, vivo) {
+    const d = dedo(s);
+    const p0 = pos(s, celda(...celdas[0]));
+    d.classList.add('ver'); d.style.left = p0.x + 'px'; d.style.top = p0.y + 'px';
+    await espera(700); if (!vivo()) return;
+    for (const [f, c] of celdas) {
+      const p = pos(s, celda(f, c));
+      d.style.left = p.x + 'px'; d.style.top = p.y + 'px';
+      celda(f, c).classList.add('sel');
+      await espera(320); if (!vivo()) return;
+    }
+    celdas.forEach(([f, c]) => { const x = celda(f, c); x.classList.remove('sel'); x.classList.add('ok'); });
+  }
+
+  /* ---------- Inicio: #3 abre el bloque 3, #inicio la pantalla de preparación ---------- */
+  const h = location.hash.replace('#', '');
+  mostrar(/^[1-6]$/.test(h) ? Number(h) + 1 : h === 'inicio' ? 1 : 0);
+</script>
+</body>
+</html>
