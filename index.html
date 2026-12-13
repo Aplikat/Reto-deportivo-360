@@ -384,6 +384,10 @@
     }
     .menu-wrapper { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 22px; }
     .menu-wrapper.fijo { gap: 14px; }
+    /* Inicio: logo grande dentro de la tarjeta y sin el logo pequeño de la franja */
+    .menu-logo { display: block; width: auto; max-width: 85%; max-height: 160px; margin: 0 auto; object-fit: contain; }
+    .menu-wrapper.fijo .menu-logo { max-height: 120px; }
+    .mobile-container:has(.menu-screen) .header-logo { visibility: hidden; }
     .caja-desplegable { position: relative; width: 100%; z-index: 20; }
     .select-institucional {
       width: 100%; padding: 15px 18px; font-size: 0.95rem; font-weight: 600;
@@ -433,6 +437,8 @@
       .menu-screen { padding: 12px 14px; }
       .menu-wrapper.fijo { gap: 10px; }
       .menu-wrapper.fijo > h2 { display: none; }
+      .menu-logo { max-height: 100px; }
+      .menu-wrapper.fijo .menu-logo { max-height: 64px; }
       .menu-wrapper.fijo .select-institucional { padding: 10px 14px; }
       .emoji-grid { grid-template-columns: repeat(8, 1fr); gap: 4px; }
       .emoji-btn { font-size: 1.15rem; border-radius: 9px; }
@@ -444,6 +450,11 @@
       .foto-prev { width: 42px; height: 42px; font-size: 1.2rem; }
       .foto-info b { font-size: 0.78rem; }
       .foto-info span { font-size: 0.66rem; }
+    }
+
+    @media (max-height: 560px) {
+      .menu-logo { max-height: 64px; }
+      .menu-wrapper.fijo .menu-logo { max-height: 40px; }
     }
 
     /* Foto del equipo (opcional, después de elegir el grupo) */
@@ -1530,6 +1541,7 @@
         area.innerHTML = `
           <div class="menu-screen">
             <div class="menu-wrapper">
+              <img class="menu-logo" src="imagen/logo.png" alt="Reto 360" onerror="this.style.display='none'">
               <h2 style="font-size:1.3rem; font-weight:900; color:var(--azul-oscuro); text-align:center; margin:0;">SELECCIONA TU GRUPO</h2>
               <div class="caja-desplegable" id="caja-desplegable">
                 <div class="select-institucional" id="select-trigger">
