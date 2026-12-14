@@ -53,7 +53,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .top-logo { max-height: 42px; max-width: 140px; width: auto; object-fit: contain; display: block; }
+    .top-logo { max-height: 48px; max-width: 190px; width: auto; object-fit: contain; display: block; }
     .top-title {
       margin: 0;
       font-size: clamp(0.9rem, 3.6vw, 1.2rem);
@@ -371,7 +371,7 @@
     (function () {
       'use strict';
       /* ===================== CONFIGURACION ===================== */
-      var LOGO_SRC = 'imagen/logo.png';
+      var LOGO_SRC = 'imagen/logohorizontal.png';
       var API = 'https://script.google.com/macros/s/AKfycbwpn5XvyEAIqTrD_NdvM5GUdSAyMSzFb5CZLqJSQtaX5c1ckAajhAlN1y2hOUkPIFhM/exec';
       var RETOS = [
         'Mente deportiva',
@@ -402,7 +402,7 @@
 
       var logo = $('logo');
       logo.src = LOGO_SRC;
-      logo.onerror = function () { logo.onerror = null; logo.src = 'https://placehold.co/140x42/ffe601/063853?text=Reto+360'; };
+      logo.onerror = function () { logo.onerror = function () { logo.onerror = null; logo.src = 'https://placehold.co/140x42/ffe601/063853?text=Reto+360'; }; logo.src = 'imagen/logo.png'; };
 
       function toast(msg) {
         var t = $('toast');
