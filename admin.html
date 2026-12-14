@@ -54,6 +54,10 @@
       gap: 12px;
     }
     .top-logo { max-height: 48px; max-width: 190px; width: auto; object-fit: contain; display: block; }
+    .top-der { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn-pres { background: var(--azul-oscuro, #063853); color: var(--amarillo-institucional, #FFE601); font-weight: 900; font-size: 0.85rem; letter-spacing: .5px;
+                text-decoration: none; padding: 9px 16px; border-radius: 999px; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.18); }
+    .btn-pres:hover { filter: brightness(1.05); transform: translateY(-1px); }
     .top-title {
       margin: 0;
       font-size: clamp(0.9rem, 3.6vw, 1.2rem);
@@ -319,7 +323,10 @@
   <header class="top">
     <div class="top-in">
       <img id="logo" class="top-logo" alt="Reto 360">
-      <h1 class="top-title">Menú administrador</h1>
+      <div class="top-der">
+        <a class="btn-pres" href="presentacion.html" target="_blank" rel="noopener">📺 VISTA PRESENTACIÓN</a>
+        <h1 class="top-title">Menú administrador</h1>
+      </div>
     </div>
   </header>
 
@@ -341,7 +348,7 @@
           <span id="txt-pausar">PAUSAR ACTIVIDAD</span>
         </button>
         <button class="btn btn-sec" id="btn-finalizar" type="button">FINALIZAR</button>
-        <button class="btn btn-sec" id="btn-clasificar" type="button">MARCAR 5 CLASIFICADOS</button>
+        <button class="btn btn-sec" id="btn-clasificar" type="button">MARCAR 3 CLASIFICADOS</button>
         <button class="btn btn-peligro" id="btn-reiniciar" type="button">🔄 REINICIAR JUEGO</button>
       </div>
       <div class="aviso-demo" id="aviso">Conectando con el servidor…</div>
@@ -382,7 +389,7 @@
         'Relacionar'
       ];
       var PUNTOS_POR_RETO = 100;
-      var CLASIFICAN = 5;
+      var CLASIFICAN = 3;
       /* ========================================================= */
 
       var N = RETOS.length;
